@@ -1,0 +1,24 @@
+{
+  "produce_package": true,
+  "primary_audience": "both",
+  "rationale": "The intelligence describes highly actionable, multi-stage Windows/Office behaviors including CVE-2026-21509 OLE exploitation via spear-phishing documents, COM hijacking, scheduled tasks, steganographic shellcode in PNG, in-memory .NET Covenant implant with cloud C2 (filen.io), and Outlook VBA email collection (NotDoor). These map directly to common enterprise asset classes (Windows endpoints, Microsoft Office/Outlook, network egress to cloud storage). Product-scoped to Microsoft Office versions vulnerable to CVE-2026-21509; behaviors are broadly applicable for hunt and detection engineering.",
+  "key_ttps_present": [
+    "T1566.001 Spearphishing Attachment",
+    "T1203 Exploitation for Client Execution (CVE-2026-21509)",
+    "T1546.015 Component Object Model Hijacking",
+    "T1053.005 Scheduled Task",
+    "T1027 Obfuscated Files or Information",
+    "T1055 Process Injection",
+    "T1102 Web Service (filen.io C2)",
+    "T1071.001 Web Protocols",
+    "T1137.001 Office Application Startup (VbaProject.OTM)",
+    "T1114 Email Collection",
+    "T1620 Reflective Code Loading / In-memory .NET"
+  ],
+  "product_scoped": true,
+  "matching_products": [
+    "Microsoft Office (2016, 2019, LTSC 2021, LTSC 2024, Microsoft 365 Apps)",
+    "Microsoft Outlook",
+    "Windows endpoints (explorer.exe, COM, scheduled tasks)"
+  ]
+}

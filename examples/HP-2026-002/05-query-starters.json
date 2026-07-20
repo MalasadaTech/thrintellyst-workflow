@@ -1,0 +1,197 @@
+[
+  {
+    "technique_id": "T1566.001",
+    "starters": [
+      {
+        "description": "Detect inbound emails with Office attachments from newly observed or compromised government-looking senders combined with geopolitically themed subjects.",
+        "logic": "email_logs where attachment_extension IN (\"doc\", \"docx\", \"rtf\") AND (subject CONTAINS \"weapons\" OR subject CONTAINS \"smuggling\" OR subject CONTAINS \"training\" OR subject CONTAINS \"NATO\" OR subject CONTAINS \"flood\" OR subject CONTAINS \"Border Police\" OR subject CONTAINS \"Boarder Police\") AND sender_domain NOT IN internal_domains",
+        "data_sources_hint": ["email_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1203",
+    "starters": [
+      {
+        "description": "Office process (WINWORD) performing unusual outbound WebDAV/HTTP connections immediately after document open, especially to non-Microsoft domains.",
+        "logic": "process_creation OR network_flow where process_name IN (\"WINWORD.EXE\", \"EXCEL.EXE\") AND (destination_port IN (80, 443, 8080) OR protocol == \"WebDAV\") AND destination_domain NOT LIKE \"*.microsoft.com\" AND destination_domain NOT LIKE \"*.office.com\" AND parent_process OR command_line indicates recent document open",
+        "data_sources_hint": ["process_creation", "network_flow", "http_logs", "office_telemetry"]
+      },
+      {
+        "description": "Presence of Shell.Explorer.1 or unusual OLE object instantiation in Office process context around the time of document open.",
+        "logic": "module_load OR com_registration where process_name == \"WINWORD.EXE\" AND (module_name CONTAINS \"ieframe\" OR com_clsid == \"{8856F961-340A-11D0-A96B-00C04FD705A2}\" OR command_line CONTAINS \"Shell.Explorer\")",
+        "data_sources_hint": ["module_load", "com_registration", "process_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1105",
+    "starters": [
+      {
+        "description": "Download of .LNK or unusual DLL from external domains shortly after Office process network activity.",
+        "logic": "file_creation where (file_extension == \"lnk\" OR file_name ENDS_WITH \".dll\") AND process_name IN (\"WINWORD.EXE\", \"explorer.exe\", \"rundll32.exe\") AND network_connection to external IP/domain within 60s prior AND destination_domain IN (\"wellnessmedcare.org\", \"freefoodaid.com\", \"wellnesscaremed.com\", \"longsauce.com\") OR similar newly registered domains",
+        "data_sources_hint": ["file_creation", "network_flow", "dns"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1546.015",
+    "starters": [
+      {
+        "description": "Registry modification of InProcServer32 for CLSID {D9144DCD-E998-4ECA-AB6A-DCD83CCBA16D} pointing to a non-Microsoft DLL path, especially under ProgramData\\USOPublic.",
+        "logic": "registry where registry_path CONTAINS \"CLSID\\\\{D9144DCD-E998-4ECA-AB6A-DCD83CCBA16D}\\\\InProcServer32\" AND registry_value_data CONTAINS \"USOPublic\" OR registry_value_data ENDS_WITH \"EhStoreShell.dll\" OR (registry_value_data CONTAINS \"ProgramData\" AND NOT registry_value_data CONTAINS \"Microsoft\")",
+        "data_sources_hint": ["registry", "com_registration"]
+      },
+      {
+        "description": "explorer.exe loading a DLL from %PROGRAMDATA%\\USOPublic\\Data\\User\\ path.",
+        "logic": "module_load where process_name == \"explorer.exe\" AND module_path CONTAINS \"USOPublic\\\\Data\\\\User\" AND module_name ENDS_WITH \".dll\"",
+        "data_sources_hint": ["module_load", "edr_process"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1053.005",
+    "starters": [
+      {
+        "description": "Creation of scheduled task named OneDriveHealth (or similar OneDrive-themed) that executes commands to kill/restart explorer.exe and then deletes itself.",
+        "logic": "scheduled_task where task_name CONTAINS \"OneDriveHealth\" OR (task_name CONTAINS \"OneDrive\" AND command CONTAINS \"taskkill\" AND command CONTAINS \"explorer.exe\") OR (task_xml CONTAINS \"explorer.exe\" AND task_xml CONTAINS \"/f\" AND task_action includes self-delete)",
+        "data_sources_hint": ["scheduled_task", "process_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1027",
+    "starters": [
+      {
+        "description": "File creation of EhStoreShell.dll or SplashScreen.png under %PROGRAMDATA%\\USOPublic\\Data\\User\\ or OneDrive-like cache paths.",
+        "logic": "file_creation where (file_path CONTAINS \"USOPublic\\\\Data\\\\User\" AND (file_name == \"EhStoreShell.dll\" OR file_name == \"SplashScreen.png\")) OR (file_path CONTAINS \"Microsoft OneDrive\\\\setup\\\\Cache\" AND file_name == \"SplashScreen.png\")",
+        "data_sources_hint": ["file_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1140",
+    "starters": [
+      {
+        "description": "Process (explorer.exe or EhStoreShell.dll) performing unusual memory allocation or zlib/PNG-related API sequences after loading a PNG from ProgramData.",
+        "logic": "edr_process OR module_load where process_name == \"explorer.exe\" AND (api_calls INCLUDE \"inflate\" OR \"zlib\" OR high volume of memory reads from a recently written .png file under ProgramData\\USOPublic)",
+        "data_sources_hint": ["edr_process", "module_load", "file_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1620",
+    "starters": [
+      {
+        "description": "explorer.exe loading mscoree.dll / oleaut32.dll and calling CLRCreateInstance or similar .NET runtime initialization APIs without a corresponding managed executable on disk.",
+        "logic": "module_load where process_name == \"explorer.exe\" AND module_name IN (\"mscoree.dll\", \"oleaut32.dll\", \"clr.dll\") AND NOT (image_path ENDS_WITH \".exe\" AND image_path CONTAINS \"Microsoft.NET\") AND subsequent Assembly.Load-like behavior or reflective PE mapping",
+        "data_sources_hint": ["module_load", "edr_process"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1497.003",
+    "starters": [
+      {
+        "description": "Process performing Sleep(3000) or equivalent followed by timing check, then continuing only if ≥2.9s elapsed, especially inside explorer.exe context.",
+        "logic": "edr_process where process_name == \"explorer.exe\" AND api_sequence CONTAINS Sleep(3000) AND subsequent QueryPerformanceCounter or GetTickCount delta validation",
+        "data_sources_hint": ["edr_process"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1102.002",
+    "starters": [
+      {
+        "description": "HTTPS traffic to filen.io (or gateway.filen.io / related subdomains) from non-browser processes, especially explorer.exe or svchost.exe, with patterns consistent with API polling or file upload/download (REST paths for ingest/egest).",
+        "logic": "network_flow OR http_logs where destination_domain CONTAINS \"filen.io\" AND process_name NOT IN (\"chrome.exe\", \"msedge.exe\", \"firefox.exe\", \"brave.exe\") AND (http_method IN (\"GET\", \"POST\", \"PUT\") AND (uri_path CONTAINS \"/v\" OR uri_path CONTAINS \"gateway\" OR uri_path CONTAINS \"ingest\" OR uri_path CONTAINS \"egest\"))",
+        "data_sources_hint": ["network_flow", "http_logs", "dns"]
+      },
+      {
+        "description": "Outbound connections to known filen.io account-associated infrastructure or high-volume small encrypted POSTs from endpoint processes.",
+        "logic": "http_logs where destination_domain CONTAINS \"filen.io\" AND user_agent NOT LIKE browser_uas AND (content_length between 100 and 50000) AND frequency > threshold for beaconing",
+        "data_sources_hint": ["http_logs", "network_flow"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1071.001",
+    "starters": [
+      {
+        "description": "Same as filen.io C2 but focused on protocol anomalies: HTTPS to cloud storage domains from unexpected processes with RSA/AES handshake patterns or JWT-like tokens if observable.",
+        "logic": "network_flow where destination_domain CONTAINS \"filen.io\" AND process_name IN (\"explorer.exe\", \"svchost.exe\", \"EhStoreShell.dll\") ",
+        "data_sources_hint": ["network_flow", "http_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1573.001",
+    "starters": [
+      {
+        "description": "Detection of high-entropy encrypted payloads being uploaded to filen.io after local process activity consistent with CovenantGrunt (optional TLS inspection or size/frequency heuristics).",
+        "logic": "http_logs where destination_domain CONTAINS \"filen.io\" AND http_method == \"POST\" AND content_type CONTAINS \"application/octet-stream\" AND entropy > 7.5",
+        "data_sources_hint": ["http_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1137.001",
+    "starters": [
+      {
+        "description": "Creation or modification of VbaProject.OTM under %APPDATA%\\Microsoft\\Outlook\\ combined with registry changes to Outlook Security Level or LoadMacroProviderOnBoot.",
+        "logic": "file_creation where file_path CONTAINS \"Microsoft\\\\Outlook\\\\VbaProject.OTM\" OR (registry where registry_path CONTAINS \"Office\\\\16.0\\\\Outlook\\\\Security\" AND (registry_value_name == \"Level\" AND registry_value_data == \"1\") OR registry_value_name == \"LoadMacroProviderOnBoot\")",
+        "data_sources_hint": ["file_creation", "registry"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1114.001",
+    "starters": [
+      {
+        "description": "Outlook process writing .msg files to %TEMP%\\temp_email.msg or similar temp paths, followed by SMTP activity.",
+        "logic": "file_creation where process_name == \"OUTLOOK.EXE\" AND file_path CONTAINS \"\\\\Temp\\\\\" AND file_name ENDS_WITH \".msg\" AND file_name CONTAINS \"temp_email\"",
+        "data_sources_hint": ["file_creation", "process_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1048.003",
+    "starters": [
+      {
+        "description": "Outlook sending emails with .msg attachments to external addresses shortly after writing temp .msg files, especially to known bad addresses or with DeleteAfterSubmit behavior.",
+        "logic": "email_logs OR process_creation where process_name == \"OUTLOOK.EXE\" AND (recipient CONTAINS \"chmilewskii@outlook.com\" OR recipient CONTAINS \"chmilewskii@proton.me\" OR (attachment_name ENDS_WITH \".msg\" AND outbound_smtp AND time_delta_from_temp_msg_write < 30s))",
+        "data_sources_hint": ["email_logs", "file_creation", "network_flow"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1055",
+    "starters": [
+      {
+        "description": "Unexpected module loads or process injection indicators from explorer.exe or Covenant-related processes into svchost.exe.",
+        "logic": "edr_process where (source_process == \"explorer.exe\" OR source_module CONTAINS \"EhStoreShell\") AND target_process == \"svchost.exe\" AND (injection_api IN (\"VirtualAllocEx\", \"WriteProcessMemory\", \"CreateRemoteThread\", \"NtMapViewOfSection\"))",
+        "data_sources_hint": ["edr_process", "module_load"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1082",
+    "starters": [
+      {
+        "description": "Execution of systeminfo.exe, arp.exe, or tracert.exe by non-interactive or unusual parent processes (explorer.exe, svchost, or .NET runtime hosts) shortly after filen.io C2 activity.",
+        "logic": "process_creation where process_name IN (\"systeminfo.exe\", \"arp.exe\", \"tracert.exe\") AND parent_process_name IN (\"explorer.exe\", \"svchost.exe\") OR parent_command_line CONTAINS \"mscoree\" AND network_connection to filen.io within preceding 5 minutes",
+        "data_sources_hint": ["process_creation", "network_flow"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1070.004",
+    "starters": [
+      {
+        "description": "Scheduled task creation followed by rapid deletion of the same task (OneDriveHealth pattern).",
+        "logic": "scheduled_task where task_name CONTAINS \"OneDrive\" AND event_type == \"created\" AND subsequent event_type == \"deleted\" within 120 seconds for same task_name",
+        "data_sources_hint": ["scheduled_task"]
+      }
+    ]
+  }
+]

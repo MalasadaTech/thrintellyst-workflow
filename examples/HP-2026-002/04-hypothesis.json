@@ -1,0 +1,4 @@
+{
+  "hypothesis": "If APT28 CVE-2026-21509 activity is present, we should observe Office processes (WINWORD.EXE / OUTLOOK.EXE) spawning or loading unusual LNK/DLL artifacts via WebDAV/HTTP, followed by creation of EhStoreShell.dll under %PROGRAMDATA%\\USOPublic\\Data\\User\\, COM hijacking of CLSID {D9144DCD-E998-4ECA-AB6A-DCD83CCBA16D}, a short-lived \"OneDriveHealth\" scheduled task that restarts explorer.exe, in-memory .NET CLR activity inside explorer.exe, HTTPS traffic to filen.io API endpoints consistent with beaconing, or alternatively VbaProject.OTM drops plus Outlook security registry changes enabling macro-based email forwarding to external addresses.",
+  "style": "hunt"
+}

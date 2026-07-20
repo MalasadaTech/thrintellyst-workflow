@@ -1,0 +1,117 @@
+{
+  "behavioral_observables": [
+    {
+      "technique_id": "T1566.001",
+      "observable": "Spear-phishing emails originating from compromised government accounts (e.g., Romania, Bolivia, Ukraine) containing weaponized RTF/DOC attachments with geopolitically themed lures (weapons smuggling alerts, military training invitations, EU/NATO consultations, meteorological emergencies). Attachments named e.g. BULLETEN_H.doc, Courses.doc, OperInformativ_163.doc, Consultation_Note_Ministry_of_Defense_Bolivia(Final).doc.",
+      "source_context": "Concentrated 72-hour campaign Jan 28-30 2026 delivering ≥29 emails to defense (40%), transportation (35%), diplomatic (25%) entities across nine countries."
+    },
+    {
+      "technique_id": "T1203",
+      "observable": "Opening of malicious Office document triggers automatic code execution via CVE-2026-21509 without macros or further user interaction. Document embeds specially crafted OLE object (Shell.Explorer.1 ActiveX control) that retrieves next-stage payload over HTTP/WebDAV.",
+      "source_context": "CVE-2026-21509 is a Microsoft Office security feature bypass of OLE restrictions; weaponized within 24h of public disclosure. Affects Office 2016/2019/LTSC 2021/2024/M365 Apps."
+    },
+    {
+      "technique_id": "T1105",
+      "observable": "OLE/WebDAV retrieval of malicious LNK shortcut and first-stage SimpleLoader DLL from attacker infrastructure (domains such as wellnessmedcare.org, freefoodaid.com, wellnesscaremed.com, longsauce.com).",
+      "source_context": "LNK execution leads to SimpleLoader DLL load; URLs observed include http://wellnessmedcare[.]org/cz/Downloads/blank.doc and *.LnK variants."
+    },
+    {
+      "technique_id": "T1546.015",
+      "observable": "COM object hijacking of CLSID {D9144DCD-E998-4ECA-AB6A-DCD83CCBA16D} with InProcServer32 pointing to EhStoreShell.dll under %PROGRAMDATA%\\USOPublic\\Data\\User\\. Hijack is activated by terminating and relaunching explorer.exe so the DLL loads into the new explorer process.",
+      "source_context": "Primary persistence mechanism for the steganography loader path; CLSID chosen to blend with legitimate OneDrive-related behavior."
+    },
+    {
+      "technique_id": "T1053.005",
+      "observable": "Creation of scheduled task named \"OneDriveHealth\" that runs ~60 seconds after registration, executes a command sequence to terminate explorer.exe / relaunch it (triggering COM load), then self-deletes the task.",
+      "source_context": "Temporary activation vehicle for the COM hijack; task XML dropped to user's temp directory."
+    },
+    {
+      "technique_id": "T1027",
+      "observable": "SimpleLoader employs three distinct XOR schemes (single-byte 0x43 for mutex/strings, alternating-byte with null padding for paths, 76-character rotating key for payloads). Primary payload EhStoreShell.dll and encrypted PNG (SplashScreen.png) written to disk; PNG mimics legitimate OneDrive installation artifacts.",
+      "source_context": "EhStoreShell.dll also performs hash-based API resolution and decrypts embedded strings with XOR 0x43."
+    },
+    {
+      "technique_id": "T1140",
+      "observable": "EhStoreShell.dll implements a complete custom PNG decoder (IHDR/PLTE/IDAT parsing, zlib inflation, Huffman tables, Adam7 interlacing) to extract .NET loader shellcode concealed in the data chunks of SplashScreen.png dropped earlier.",
+      "source_context": "Shellcode is fileless .NET assembly bootstrap that never touches disk as a PE."
+    },
+    {
+      "technique_id": "T1620",
+      "observable": "Extracted shellcode uses PEB traversal for dynamic API resolution (bypassing IAT), loads MSCOREE.DLL and OLEAUT32.DLL, invokes CLRCreateInstance to initialize .NET runtime inside explorer.exe, then later Assembly.Load() of the decrypted CovenantGrunt assembly with reflection targeting [DisplayName(\"Invite\")].",
+      "source_context": "Completely fileless execution of the final implant."
+    },
+    {
+      "technique_id": "T1497.003",
+      "observable": "Anti-analysis: three-second sleep followed by timing validation (≥2.9s threshold) to detect sandbox time acceleration; process name verification that execution is occurring inside explorer.exe.",
+      "source_context": "Performed by EhStoreShell.dll before PNG processing."
+    },
+    {
+      "technique_id": "T1102.002",
+      "observable": "CovenantGrunt reengineered for filen.io: implements FilenApi (REST client for gateway/ingest/egest across 24 subdomains), FilenMessenger (polling/uploading encrypted task files), FilenEncryptor (AES-256-GCM with per-file nonces + HMAC-SHA256). Beaconing and tasking appear as normal HTTPS cloud-storage traffic to filen.io endpoints.",
+      "source_context": "RSA-2048 key exchange for session key establishment; subsequent AES-256-CBC + HMAC for results. Observed filen.io accounts include jannet.stillman@outlook.com, fiscalizacionycontrol@cordoba.gov.ar, nagipeterson@emailasso.net."
+    },
+    {
+      "technique_id": "T1137.001",
+      "observable": "Alternative path drops VbaProject.OTM to %APPDATA%\\Microsoft\\Outlook\\ and sets registry HKCU\\Software\\Microsoft\\Office\\16.0\\Outlook\\Security\\Level = 1 and LoadMacroProviderOnBoot = 1 to enable unsigned macros on Outlook startup.",
+      "source_context": "NotDoor Outlook VBA backdoor path."
+    },
+    {
+      "technique_id": "T1114.001",
+      "observable": "NotDoor VBA triggers on Application_MAPILogonComplete and Application_NewMailEx; enumerates Inbox/Drafts/Junk/RSS (up to 10 messages each), saves complete .msg to %TEMP%\\temp_email.msg, marks with custom \"AlreadyForwarded\" property, and forwards via SMTP.",
+      "source_context": "Targets high-value government/diplomatic mailboxes for long-term surveillance."
+    },
+    {
+      "technique_id": "T1048.003",
+      "observable": "NotDoor creates forwarding messages with original .msg attached and transmits via standard SMTP to adversary addresses (chmilewskii@outlook.com, chmilewskii@proton.me); sets DeleteAfterSubmit = True to purge from Sent Items.",
+      "source_context": "Exfiltration appears as ordinary user email activity."
+    },
+    {
+      "technique_id": "T1055",
+      "observable": "Post-exploitation: process injection into svchost.exe; preparation for lateral movement via dynamically loaded .NET assemblies that leave no disk artifacts beyond memory-resident code.",
+      "source_context": "Executed through CovenantGrunt task engine (GruntExecutor supports .NET assembly loading, PowerShell, anonymous pipes)."
+    },
+    {
+      "technique_id": "T1082",
+      "observable": "Reconnaissance via execution of arp.exe, systeminfo.exe, tracert.exe through the CovenantGrunt implant.",
+      "source_context": "Results encrypted and uploaded to filen.io folders."
+    }
+  ],
+  "data_sources": [
+    "process_creation",
+    "command_line",
+    "file_creation",
+    "file_modification",
+    "registry",
+    "scheduled_task",
+    "module_load",
+    "network_flow",
+    "http_logs",
+    "dns",
+    "email_logs",
+    "office_telemetry",
+    "edr_process",
+    "script_block_logging",
+    "com_registration"
+  ],
+  "asset_classes": [
+    "Windows endpoints",
+    "Microsoft Office / Outlook clients",
+    "Identity and email systems",
+    "Network egress / cloud storage traffic",
+    "European government / defense / transportation sector endpoints"
+  ],
+  "affected_products": [
+    "Microsoft Office 2016 (pre-16.0.5539.1001)",
+    "Microsoft Office 2019 (pre-16.0.10417.20095)",
+    "Microsoft Office LTSC 2021",
+    "Microsoft Office LTSC 2024",
+    "Microsoft 365 Apps for Enterprise",
+    "Microsoft Outlook (16.0 registry path observed)"
+  ],
+  "adversary_context": "APT28 (Fancy Bear / UAC-0001 / Forest Blizzard) is a Russian GRU-linked espionage actor with long history of targeting European government, military, and transportation entities. This campaign demonstrates rapid 1-day weaponization of CVE-2026-21509 (within 24h of disclosure), continued preference for legitimate cloud storage C2 (previously Koofr, Icedrive; now filen.io), dual payload paths (stealthy in-memory CovenantGrunt vs. Outlook-focused NotDoor for email collection), and sophisticated social engineering using compromised accounts and authentic-looking government lures. Focus remains high-value intelligence collection rather than destructive operations.",
+  "extrapolation_flags": [
+    "Exact list of all 24 filen.io subdomains not enumerated in source",
+    "Some document hashes listed multiple times across sources; primary set taken from Trellix/StrikeReady",
+    "Process injection into svchost.exe described at high level; specific injection technique (e.g., which method) not detailed"
+  ]
+}

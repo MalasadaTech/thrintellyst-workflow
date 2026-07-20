@@ -1,0 +1,10 @@
+{
+  "pass": true,
+  "gaps": [],
+  "warnings": [
+    "Some technique IDs (e.g. T1102.002) are sub-techniques; confirm canonical mapping against current ATT&CK version if strict compliance required.",
+    "filen.io is legitimate infrastructure — detection logic relies on process context and behavioral patterns rather than domain block alone.",
+    "Exact list of all 24 filen.io subdomains not fully enumerated in source material; queries use domain CONTAINS 'filen.io' for coverage.",
+    "No org-profile was supplied; relevance assumed based on common Microsoft Office / Windows enterprise inventory."
+  ]
+}

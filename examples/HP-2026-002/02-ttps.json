@@ -1,0 +1,136 @@
+{
+  "techniques": [
+    {
+      "id": "T1566.001",
+      "name": "Phishing: Spearphishing Attachment",
+      "source_excerpt": "The adversary orchestrated a concentrated 72-hour spear-phishing campaign (January 28-30, 2026), delivering at least 29 distinct emails... All emails carried weaponized RTF/DOC attachments (e.g., BULLETEN_H.doc, Courses.doc, OperInformativ_163.doc) exploiting CVE-2026-21509",
+      "notes": "Emails from compromised government accounts; lures geopolitically themed."
+    },
+    {
+      "id": "T1203",
+      "name": "Exploitation for Client Execution",
+      "source_excerpt": "The spear-phishing document uses the CVE-2026-21509 exploit to achieve code execution as soon as it is opened... embedded a specially crafted OLE object (for instance, a Shell.Explorer ActiveX control) that automatically retrieves the next-stage payload over HTTP/WebDAV.",
+      "notes": "CVE-2026-21509 is a Microsoft Office security feature bypass (OLE restrictions). No macros or user interaction beyond opening the document required."
+    },
+    {
+      "id": "T1204.002",
+      "name": "User Execution: Malicious File",
+      "source_excerpt": "When victims open these malicious documents, the exploit triggers automatically without requiring macros or user interaction.",
+      "notes": "Primary execution is automatic via exploit, but user must open the attachment."
+    },
+    {
+      "id": "T1105",
+      "name": "Ingress Tool Transfer",
+      "source_excerpt": "The vulnerability allows embedded OLE objects to execute by leveraging the WebDAV protocol to fetch external payloads from attacker-controlled infrastructure. The initial exploitation downloads a malicious LNK shortcut and first-stage loader DLL...",
+      "notes": "WebDAV/HTTP download of LNK and SimpleLoader DLL."
+    },
+    {
+      "id": "T1059.005",
+      "name": "Command and Scripting Interpreter: Visual Basic",
+      "source_excerpt": "drops VbaProject.OTM for NotDoor payload... The VBA macro itself implements email surveillance through dual automatic triggers: Application_MAPILogonComplete ... Application_NewMailEx",
+      "notes": "NotDoor path uses Outlook VBA."
+    },
+    {
+      "id": "T1546.015",
+      "name": "Event Triggered Execution: Component Object Model Hijacking",
+      "source_excerpt": "Persistence is achieved through COM object hijacking targeting CLSID {D9144DCD-E998-4ECA-AB6A-DCD83CCBA16D}. ... terminates explorer.exe, relaunches it (triggering the hijacked COM object load above)",
+      "notes": "Hijack loaded into restarted explorer.exe; InProcServer32 points to EhStoreShell.dll."
+    },
+    {
+      "id": "T1053.005",
+      "name": "Scheduled Task/Job: Scheduled Task",
+      "source_excerpt": "The loader creates a scheduled task named \"OneDriveHealth\" that triggers 60 seconds post-registration, executing a command sequence that terminates explorer.exe, relaunches it... and self-deletes the scheduled task.",
+      "notes": "Temporary task for COM hijack activation; self-deletes."
+    },
+    {
+      "id": "T1027",
+      "name": "Obfuscated Files or Information",
+      "source_excerpt": "SimpleLoader which utilizes three distinct XOR encryption schemes: simple single-byte XOR (0x43) for mutex generation, alternating-byte XOR with null padding for path strings, and a 76-character rotating XOR key for embedded payload decryption. ... encrypted-payload PNG file",
+      "notes": "Multiple XOR layers + steganography in PNG."
+    },
+    {
+      "id": "T1140",
+      "name": "Deobfuscate/Decode Files or Information",
+      "source_excerpt": "The malware implements a complete PNG decoder consisting of ten specialized functions handling IHDR header parsing, PLTE palette extraction, IDAT chunk decompression via zlib inflation, Huffman table construction, and Adam7 interlacing, ultimately extracting a.NET loader shellcode concealed within the image's data chunks.",
+      "notes": "Custom PNG decoder for stego extraction."
+    },
+    {
+      "id": "T1620",
+      "name": "Reflective Code Loading",
+      "source_excerpt": "The extracted shellcode functions as a fileless .NET assembly bootstrap mechanism that directly invokes the Common Language Runtime without touching disk. ... executes it via Assembly.Load() with reflection-based method invocation",
+      "notes": "In-memory .NET CLR bootstrap + Assembly.Load of CovenantGrunt."
+    },
+    {
+      "id": "T1055",
+      "name": "Process Injection",
+      "source_excerpt": "process injection into svchost.exe for persistence... Once loaded into the new explorer.exe process, EhStoreShell.dll establishes C2",
+      "notes": "COM hijack injects into explorer.exe; later injection into svchost.exe observed."
+    },
+    {
+      "id": "T1497.003",
+      "name": "Virtualization/Sandbox Evasion: Time Based Evasion",
+      "source_excerpt": "anti-analysis routines, including a three-second sleep with timing validation (≥2.9s threshold) to detect sandbox time acceleration and process name verification to ensure execution within explorer.exe.",
+      "notes": "Sleep timing check + process name validation."
+    },
+    {
+      "id": "T1102.002",
+      "name": "Web Service: Bidirectional Communication",
+      "source_excerpt": "The Covenant Grunt implant was reengineered to utilize filen.io cloud storage. ... All beaconing and tasking occurs via HTTPS requests to filen.io API endpoints... FilenApi (complete REST API client for filen.io's gateway, ingest, and egest endpoints across 24 subdomains)",
+      "notes": "Primary C2 is filen.io cloud storage API; appears as legitimate cloud traffic."
+    },
+    {
+      "id": "T1071.001",
+      "name": "Application Layer Protocol: Web Protocols",
+      "source_excerpt": "All beaconing and tasking occurs via HTTPS requests to filen.io API endpoints, appearing as normal cloud storage traffic.",
+      "notes": "HTTPS to filen.io gateways."
+    },
+    {
+      "id": "T1573.001",
+      "name": "Encrypted Channel: Symmetric Cryptography",
+      "source_excerpt": "implements cryptographic handshake protocol... 2048-bit RSA key pair... AES-256 session key... FilenEncryptor (provides AES-256-GCM encryption with per-file nonces and HMAC-SHA256 integrity verification)... encrypts results with AES-256-CBC plus HMAC-SHA256",
+      "notes": "RSA for key exchange + AES-256-GCM/CBC + HMAC for C2 payloads."
+    },
+    {
+      "id": "T1137.001",
+      "name": "Office Application Startup: Office Template Macros",
+      "source_excerpt": "drops VbaProject.OTM for NotDoor payload... %APPDATA%\\Microsoft\\Outlook\\VbaProject.OTM ... HKCU\\Software\\Microsoft\\Office\\16.0\\Outlook\\Security\\Level = 1 ... LoadMacroProviderOnBoot = 1",
+      "notes": "NotDoor path; disables Outlook macro security and loads on boot."
+    },
+    {
+      "id": "T1114.001",
+      "name": "Email Collection: Local Email Collection",
+      "source_excerpt": "The VBA macro itself implements email surveillance... enumerates 4 folder types (Inbox, Drafts, Junk Mail, RSS Feeds), processing up to 10 messages per folder... save the complete message... as a .msg file to %TEMP%\\temp_email.msg",
+      "notes": "NotDoor collects from multiple Outlook folders."
+    },
+    {
+      "id": "T1048.003",
+      "name": "Exfiltration Over Alternative Protocol: Exfiltration Over Unencrypted Non-C2 Protocol",
+      "source_excerpt": "creates a new forwarding message with the original attached, and transmits it to two adversary-controlled addresses via standard SMTP... sets DeleteAfterSubmit = True",
+      "notes": "SMTP forwarding of collected .msg files to attacker emails (chmilewskii@outlook.com / proton.me)."
+    },
+    {
+      "id": "T1567.002",
+      "name": "Exfiltration Over Web Service: Exfiltration to Cloud Storage",
+      "source_excerpt": "The implant encrypts results with AES-256-CBC plus HMAC-SHA256, and uploads them back to the folder where the threat actor retrieves and processes them.",
+      "notes": "CovenantGrunt exfils via filen.io uploads."
+    },
+    {
+      "id": "T1082",
+      "name": "System Information Discovery",
+      "source_excerpt": "Post-exploitation capabilities include system reconnaissance (arp.exe, systeminfo.exe, tracert.exe)",
+      "notes": "Executed via dynamically loaded .NET assemblies."
+    },
+    {
+      "id": "T1057",
+      "name": "Process Discovery",
+      "source_excerpt": "process injection into svchost.exe for persistence, and preparation for lateral movement",
+      "notes": "Implied by injection target selection."
+    },
+    {
+      "id": "T1070.004",
+      "name": "Indicator Removal: File Deletion",
+      "source_excerpt": "self-deletes the scheduled task",
+      "notes": "Scheduled task self-deletion; other artifacts minimized."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "pass": true,
+  "gaps": [],
+  "warnings": [
+    "No named threat actor; adversary_context uses 'unattributed threat actors' per source fidelity.",
+    "Query starters use placeholders ($SMA_APPLIANCE_INTERNAL_IP, $SMA_LDAP_SERVICE_ACCOUNT, known_corporate_workstations) that must be bound to local inventory before use.",
+    "Some data_sources (e.g., extraweb_access.log, ctrl-service.log) are appliance-specific and may require custom log shipping/parsing."
+  ]
+}

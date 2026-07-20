@@ -1,0 +1,85 @@
+{
+  "behavioral_observables": [
+    {
+      "technique_id": "T1190",
+      "observable": "Unauthenticated HTTP/WS requests to /wsproxy on SonicWall WorkPlace (port 443) with query parameters including bmID containing '=-3389', serviceType=SSH or TELNET, host set to localhost / 0.0.0.0 / ::ffff:127.0.0.1 / 127.0.0.1, and port targeting internal services (1050 for Erlang or 8188 for ctrl-service). Successful tunnel indicated by HTTP 101 Switching Protocols response. User-Agent often 'SMA Connect Agent'.",
+      "source_context": "Rapid7 MDR observed active zero-day exploitation of CVE-2026-15409 via this exact /wsproxy SSRF path prior to public disclosure; PoC uses hardcoded Erlang cookie for subsequent RCE."
+    },
+    {
+      "technique_id": "T1572",
+      "observable": "Websocket-based TCP tunnel established from external attacker through the SMA1000 appliance to localhost-only services, enabling interaction with Erlang RPC (port 1050) or ctrl-service (port 8188) that are not directly internet-exposed.",
+      "source_context": "CVE-2026-15409 turns the legitimate websocket proxy into an SSRF tunnel for internal service access."
+    },
+    {
+      "technique_id": "T1068",
+      "observable": "POST requests to /rollbackConfirm.action (or equivalent ctrl-service endpoint on :8188 or web console) containing csrfToken and hotfix parameter with path-traversal sequences (e.g., ../../../../../tmp/1234.sh or ../../../../var/tmp/privesc). Followed by root-level chmod +x and bash execution of the traversed script, frequently culminating in 'shutdown -r now'.",
+      "source_context": "CVE-2026-15410 path-traversal in remove_hotfix workflow; observed via pspy showing UID=0 execution of attacker-staged .sh and subsequent reboot."
+    },
+    {
+      "technique_id": "T1059.004",
+      "observable": "Execution of os:cmd/1 via Erlang RPC as couchdb user (uid=1010) after successful websocket tunnel to port 1050; subsequent root shell via the LPE script (e.g., /bin/bash .../tmp/*.sh --unattended).",
+      "source_context": "PoC and in-the-wild activity achieve initial RCE as couchdb then escalate to root."
+    },
+    {
+      "technique_id": "T1003",
+      "observable": "Access to and extraction of sensitive files on the SMA appliance including /tmp/temp.db* (session databases), high-value credentials, active session stores, and TOTP MFA seed configurations. Designed for persistence that survives network remediation.",
+      "source_context": "Rapid7 MDR: actors systematically extracted these artifacts after foothold to enable long-term access."
+    },
+    {
+      "technique_id": "T1078.002",
+      "observable": "Active Directory authentications (NTLM Event ID 4624 logon type 3) originating from the SMA1000 appliance's internal IP address, authenticating as the appliance's integrated LDAP service account, using atypical non-inventory workstation names such as 'kali', 'KALI', 'DESKTOP-KRLUI3J', 'DESKTOP-IC3C80F', 'DESKTOP-5P0TSCP', or 'localhost'. No corresponding active VPN session present.",
+      "source_context": "Observed lateral movement pattern confirming the appliance acts as unmonitored backdoor into domain controllers."
+    },
+    {
+      "technique_id": "T1021",
+      "observable": "VPN-less pivoting from compromised SMA1000 internal IP directly to core domain controllers via the LDAP service account context, with attacker-controlled client hostnames.",
+      "source_context": "Rapid7 MDR sequence: foothold → credential/seed harvest → anomalous AD logons from appliance IP."
+    },
+    {
+      "technique_id": "T1550.002",
+      "observable": "NTLM authentication material of the appliance LDAP service account used for domain logons (type 3) from non-standard source IP (appliance) and workstation names.",
+      "source_context": "Implied by the observed AD activity under the LDAP service account context without interactive VPN."
+    },
+    {
+      "technique_id": "T1046",
+      "observable": "Repeated enumeration requests against the SMA portal including /auth1.html, path-traversal attempts, /.env, /api/sonicos/is-sslvpn-enabled, and Authentication-API activity against /__api__/logon/<session-id>/authenticate and /__api__/logout (HTTP 200).",
+      "source_context": "Pre-exploitation probing patterns noted by Rapid7."
+    },
+    {
+      "technique_id": "T1083",
+      "observable": "Filesystem access to /tmp/temp.db* and other session-related paths on the SMA appliance consistent with theft of stored authentication data.",
+      "source_context": "Part of the credential and session harvesting observed post-exploitation."
+    }
+  ],
+  "data_sources": [
+    "appliance_web_access_logs",
+    "extraweb_access.log",
+    "ctrl-service.log",
+    "network_flow",
+    "http_proxy_logs",
+    "websocket_logs",
+    "auth_logs",
+    "windows_security_event_logs",
+    "active_directory_logs",
+    "ntlm_auth_logs",
+    "firewall_logs",
+    "device_syslog",
+    "file_access_logs",
+    "process_execution_logs"
+  ],
+  "asset_classes": [
+    "network edge devices",
+    "remote access / SSL VPN appliances",
+    "SonicWall SMA1000 Series",
+    "Active Directory domain controllers",
+    "identity systems"
+  ],
+  "affected_products": [
+    "SonicWall SMA1000 Series 6210 / 7210 / 8200v versions 12.4.3-03245, 12.4.3-03387, 12.4.3-03434 (platform-hotfix), 12.5.0-02283, 12.5.0-02624, 12.5.0-02800 (platform-hotfix)"
+  ],
+  "adversary_context": "Threat actors (unattributed in the report) conducted targeted zero-day exploitation of internet-facing SMA1000 appliances prior to vendor disclosure. Activity focused on establishing persistent access via local credential/session/TOTP seed theft on the appliance, followed by stealthy lateral movement into AD using the appliance as a trusted internal pivot (no VPN required). Infrastructure linked to F.N.S Holdings Limited (ASN 206092) VPN hosting ranges. Goal appears long-term persistent access and domain compromise rather than immediate ransomware.",
+  "extrapolation_flags": [
+    "Specific attacker group not named; behaviors attributed to 'threat actors' observed by Rapid7 MDR.",
+    "Exact post-exploitation tooling beyond credential harvest and AD logons not detailed; Metasploit module noted as in development."
+  ]
+}

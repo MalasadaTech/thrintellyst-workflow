@@ -1,0 +1,112 @@
+[
+  {
+    "technique_id": "T1190",
+    "starters": [
+      {
+        "description": "Detect /wsproxy requests indicative of CVE-2026-15409 SSRF tunneling to localhost services",
+        "logic": "extraweb_access.log OR http_logs OR appliance_web_access_logs\n| where (method == \"GET\" OR request_method == \"GET\")\n  AND uri_path CONTAINS \"/wsproxy\"\n  AND (query_string CONTAINS \"=-3389\" OR query_string CONTAINS \"bmID=\")\n  AND status_code == 101\n  AND (query_string CONTAINS \"host=localhost\" OR query_string CONTAINS \"host=127.0.0.1\" OR query_string CONTAINS \"host=0.0.0.0\" OR query_string CONTAINS \"host=::ffff:127.0.0.1\" OR query_string CONTAINS \"host=::1\")\n| project timestamp, src_ip, uri, query_string, user_agent, status_code",
+        "data_sources_hint": ["extraweb_access.log", "appliance_web_access_logs", "http_logs", "websocket_logs"]
+      },
+      {
+        "description": "Flag suspicious User-Agent 'SMA Connect Agent' combined with /wsproxy and internal host targets",
+        "logic": "http_logs OR extraweb_access.log\n| where uri_path CONTAINS \"/wsproxy\"\n  AND user_agent CONTAINS \"SMA Connect Agent\"\n  AND (query_string CONTAINS \"port=1050\" OR query_string CONTAINS \"port=8188\" OR query_string CONTAINS \"serviceType=SSH\" OR query_string CONTAINS \"serviceType=TELNET\")",
+        "data_sources_hint": ["extraweb_access.log", "http_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1572",
+    "starters": [
+      {
+        "description": "Identify websocket protocol upgrades to /wsproxy that establish tunnels to non-external hosts",
+        "logic": "network_flow OR websocket_logs OR http_logs\n| where dest_port == 443 AND uri CONTAINS \"/wsproxy\" AND status == 101\n  AND (host_param IN (\"localhost\", \"127.0.0.1\", \"0.0.0.0\", \"::1\") OR host_param STARTS_WITH \"::ffff:127\")\n| summarize count() by src_ip, host_param, port_param, bin(timestamp, 1h)",
+        "data_sources_hint": ["network_flow", "websocket_logs", "http_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1068",
+    "starters": [
+      {
+        "description": "Detect path-traversal in remove_hotfix / rollbackConfirm.action indicative of CVE-2026-15410",
+        "logic": "ctrl-service.log OR appliance_web_access_logs OR http_logs\n| where (uri_path CONTAINS \"/rollbackConfirm.action\" OR command CONTAINS \"remove_hotfix\" OR process_name CONTAINS \"remove_hotfix\")\n  AND (hotfix_param CONTAINS \"../\" OR hotfix_param CONTAINS \"..\\\\\" OR command_line CONTAINS \"../\" )\n| project timestamp, src_ip, uri, hotfix_param, command_line, user",
+        "data_sources_hint": ["ctrl-service.log", "appliance_web_access_logs", "device_syslog", "process_execution_logs"]
+      },
+      {
+        "description": "Alert on root execution of scripts under /tmp or /var/tmp immediately followed by shutdown/reboot on SMA appliance",
+        "logic": "process_execution_logs OR device_syslog OR ctrl-service.log\n| where (user == \"root\" OR uid == 0)\n  AND (command_line CONTAINS \"/tmp/\" OR command_line CONTAINS \"/var/tmp/\")\n  AND (command_line CONTAINS \".sh\" OR command_line CONTAINS \"bash\")\n  AND (next_event CONTAINS \"shutdown\" OR next_event CONTAINS \"reboot\" OR command_line CONTAINS \"shutdown -r\")\n  within 60s",
+        "data_sources_hint": ["process_execution_logs", "device_syslog", "ctrl-service.log"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1059.004",
+    "starters": [
+      {
+        "description": "Detect Erlang os:cmd execution or unexpected couchdb user command activity on SMA1000",
+        "logic": "process_execution_logs OR device_syslog\n| where (user == \"couchdb\" OR uid == 1010 OR process_name CONTAINS \"beam\" OR process_name CONTAINS \"erlang\")\n  AND (command_line CONTAINS \"os:cmd\" OR parent_process CONTAINS \"wsproxy\" OR command_line CONTAINS \"whoami\" OR command_line CONTAINS \"id\")\n| project timestamp, user, command_line, parent_process, src_ip_if_remote",
+        "data_sources_hint": ["process_execution_logs", "device_syslog"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1003",
+    "starters": [
+      {
+        "description": "Detect access to session database files (/tmp/temp.db*) or TOTP seed related paths on SMA appliance",
+        "logic": "file_access_logs OR device_syslog OR process_execution_logs\n| where (file_path CONTAINS \"/tmp/temp.db\" OR file_path CONTAINS \"totp\" OR file_path CONTAINS \"seed\" OR file_path CONTAINS \"session\")\n  AND (process_name NOT IN known_legit_sma_processes OR user NOT IN (\"root\", \"sma_service\"))\n| summarize count(), distinct_files=make_set(file_path) by process_name, user, bin(timestamp, 5m)",
+        "data_sources_hint": ["file_access_logs", "device_syslog", "process_execution_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1078.002",
+    "starters": [
+      {
+        "description": "Detect AD logons from SMA appliance internal IP using LDAP service account with anomalous workstation names",
+        "logic": "windows_security_event_logs OR active_directory_logs OR ntlm_auth_logs\n| where EventID == 4624 AND LogonType == 3\n  AND IpAddress == $SMA_APPLIANCE_INTERNAL_IP\n  AND (TargetUserName CONTAINS \"ldap\" OR TargetUserName == $SMA_LDAP_SERVICE_ACCOUNT OR AccountName == $SMA_LDAP_SERVICE_ACCOUNT)\n  AND (WorkstationName IN (\"kali\", \"KALI\", \"localhost\") OR WorkstationName STARTS_WITH \"DESKTOP-\" OR WorkstationName NOT IN known_corporate_workstations)\n| project timestamp, IpAddress, TargetUserName, WorkstationName, AuthenticationPackageName, LogonProcessName",
+        "data_sources_hint": ["windows_security_event_logs", "active_directory_logs", "ntlm_auth_logs", "auth_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1021",
+    "starters": [
+      {
+        "description": "Identify VPN-less lateral movement: AD authentications sourced from SMA appliance IP without concurrent VPN session",
+        "logic": "windows_security_event_logs\n| where EventID == 4624 AND LogonType == 3 AND IpAddress == $SMA_APPLIANCE_INTERNAL_IP\n| join kind=leftanti (\n    vpn_session_logs or firewall_logs\n    | where dest_ip == $SMA_APPLIANCE_INTERNAL_IP OR src_ip == $SMA_APPLIANCE_INTERNAL_IP\n      AND session_type == \"VPN\" AND status == \"active\"\n  ) on $left.timestamp between ($right.start_time .. $right.end_time)\n| where TargetUserName == $SMA_LDAP_SERVICE_ACCOUNT OR AccountDomain == $DOMAIN",
+        "data_sources_hint": ["windows_security_event_logs", "active_directory_logs", "firewall_logs", "vpn_session_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1550.002",
+    "starters": [
+      {
+        "description": "Flag NTLM type-3 logons from appliance IP under service account context with attacker-like hostnames",
+        "logic": "ntlm_auth_logs OR windows_security_event_logs\n| where EventID == 4624 AND LogonType == 3 AND AuthenticationPackageName == \"NTLM\"\n  AND IpAddress == $SMA_APPLIANCE_INTERNAL_IP\n  AND WorkstationName MATCHES regex @\"(?i)(kali|desktop-[a-z0-9]{6,}|localhost)\"\n| summarize failed=countif(status==\"failure\"), success=countif(status==\"success\") by TargetUserName, WorkstationName, IpAddress, bin(timestamp, 1h)",
+        "data_sources_hint": ["ntlm_auth_logs", "windows_security_event_logs", "auth_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1046",
+    "starters": [
+      {
+        "description": "Detect pre-exploitation enumeration of SMA portal endpoints",
+        "logic": "extraweb_access.log OR http_logs OR appliance_web_access_logs\n| where uri_path IN (\"/auth1.html\", \"/.env\", \"/api/sonicos/is-sslvpn-enabled\")\n   OR uri_path CONTAINS \"/__api__/logon/\"\n   OR (uri_path CONTAINS \"../\" AND method == \"GET\")\n| summarize request_count=count(), distinct_uris=dcount(uri_path), user_agents=make_set(user_agent) by src_ip, bin(timestamp, 10m)\n| where request_count > 5",
+        "data_sources_hint": ["extraweb_access.log", "http_logs", "appliance_web_access_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1083",
+    "starters": [
+      {
+        "description": "Monitor for unexpected reads of session database files on the SMA appliance",
+        "logic": "file_access_logs OR device_syslog\n| where file_path MATCHES regex @\"/tmp/temp\\.db.*\"\n  AND (action == \"read\" OR action == \"open\")\n  AND process_name NOT IN (\"legitimate_sma_process_list\")\n| project timestamp, process_name, user, file_path, action",
+        "data_sources_hint": ["file_access_logs", "device_syslog"]
+      }
+    ]
+  }
+]

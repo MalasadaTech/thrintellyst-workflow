@@ -1,0 +1,64 @@
+{
+  "techniques": [
+    {
+      "id": "T1190",
+      "name": "Exploitation of Public-Facing Application",
+      "source_excerpt": "The primary vulnerability is in a websocket proxy feature, accessed via the path /wsproxy on the affected “SonicWall WorkPlace” application (served on port 443 by default). This feature permits a netcat-like TCP tunnel to arbitrary hosts and ports... By provided host values that point to localhost, the attacker can access local SonicWall appliance system services... This is the first-stage vulnerability, CVE-2026-15409, that Rapid7 MDR analysts are seeing attackers exploit in the wild.",
+      "notes": "Unauthenticated SSRF via /wsproxy allowing tunnel to localhost services (Erlang:1050, ctrl-service:8188). Confirmed in-the-wild zero-day."
+    },
+    {
+      "id": "T1572",
+      "name": "Protocol Tunneling",
+      "source_excerpt": "Successful exploitation of CVE-2026-15409 permits an unauthenticated attacker to open a websocket-based tunnel to arbitrary localhost-only services... permits a netcat-like TCP tunnel to arbitrary hosts and ports, which are provided by the user in URL parameters.",
+      "notes": "Websocket proxy used as tunnel to internal localhost TCP services."
+    },
+    {
+      "id": "T1068",
+      "name": "Exploitation for Privilege Escalation",
+      "source_excerpt": "CVE-2026-15410 is a local privilege escalation that permits an attacker with access to an internal service listening on port 8188 on localhost to execute arbitrary operating system commands as root via a malicious path traversal-based remove_hotfix workflow. ... The attacker provides a hotfix value containing a path traversal sequence to a malicious script, such as ../../../../var/tmp/privesc. The system executes the script as root and (typically) reboots the appliance immediately after.",
+      "notes": "Path traversal in remove_hotfix /rollbackConfirm.action leading to root command execution."
+    },
+    {
+      "id": "T1059.004",
+      "name": "Command and Scripting Interpreter: Unix Shell",
+      "source_excerpt": "RPC os:cmd/1 => couchdb ... chmod +x ... /bin/bash /var/lib/aventail/avp/rollback/../../../../../tmp/1234.sh --unattended ... shutdown -r now",
+      "notes": "Erlang os:cmd for initial RCE as couchdb; then root bash of attacker script via the LPE."
+    },
+    {
+      "id": "T1003",
+      "name": "OS Credential Dumping",
+      "source_excerpt": "Once they established a foothold on the appliance, the actors systematically extracted high-value credentials, active session databases, and Time-Based One-Time Password (TOTP) multi-factor authentication (MFA) seed configurations. This local harvesting was designed to ensure long-term, persistent access that could survive standard network-level remediations. ... Access to sensitive appliance paths such as /tmp/temp.db* , consistent with theft of stored session data.",
+      "notes": "Harvesting of session DBs, credentials, and TOTP seeds from the appliance itself."
+    },
+    {
+      "id": "T1078.002",
+      "name": "Valid Accounts: Domain Accounts",
+      "source_excerpt": "anomalous, VPN-less Active Directory authentications targeting core domain controllers. These authentications originated directly from the appliance’s internal IP address, using atypical, non-corporate workstation client names (such as kali or other non-inventory hostnames) under the context of the appliance’s integrated LDAP service account.",
+      "notes": "Use of the appliance's integrated LDAP service account for lateral AD access."
+    },
+    {
+      "id": "T1021",
+      "name": "Remote Services",
+      "source_excerpt": "pivoting from the compromised appliance directly into the internal corporate network via anomalous, VPN-less Active Directory authentications targeting core domain controllers. ... NTLM logons (Windows Event ID 4624, logon type 3) into internal domain controllers sourced from the appliance's internal IP address...",
+      "notes": "Direct AD authentication (NTLM type 3) from appliance IP without VPN tunnel."
+    },
+    {
+      "id": "T1550.002",
+      "name": "Use Alternate Authentication Material: Pass the Hash",
+      "source_excerpt": "NTLM logons (Windows Event ID 4624, logon type 3) ... under the context of the appliance’s integrated LDAP service account.",
+      "notes": "Implied use of NTLM material from the LDAP service account; workstation names spoofed/attacker-controlled."
+    },
+    {
+      "id": "T1046",
+      "name": "Network Service Discovery",
+      "source_excerpt": "Internet-facing probing: Enumeration of the SMA portal, including repeated requests to /auth1.html, path-traversal attempts, and generic file/enumeration requests (e.g., /.env , /api/sonicos/is-sslvpn-enabled ).",
+      "notes": "Pre-exploitation recon of the SMA portal endpoints."
+    },
+    {
+      "id": "T1083",
+      "name": "File and Directory Discovery",
+      "source_excerpt": "Access to sensitive appliance paths such as /tmp/temp.db* , consistent with theft of stored session data.",
+      "notes": "Post-exploitation access to session databases on the appliance filesystem."
+    }
+  ]
+}

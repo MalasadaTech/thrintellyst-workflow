@@ -1,0 +1,4 @@
+{
+  "hypothesis": "If SonicWall SMA1000 zero-day (CVE-2026-15409/15410) activity is present, we should observe unauthenticated /wsproxy requests returning HTTP 101 with localhost or 127.0.0.1 host parameters and serviceType=SSH/TELNET (or similar), followed by ctrl-service remove_hotfix invocations containing path-traversal sequences to staged scripts, root-level command execution or unexpected appliance reboots, access to /tmp/temp.db* session files, and subsequent VPN-less NTLM authentications (Event ID 4624 type 3) from the appliance’s internal IP to domain controllers using the LDAP service account and atypical workstation names such as kali or DESKTOP-* variants.",
+  "style": "hunt"
+}

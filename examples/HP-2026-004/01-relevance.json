@@ -1,0 +1,22 @@
+{
+  "produce_package": true,
+  "primary_audience": "both",
+  "rationale": "The intelligence describes highly actionable, actively exploited zero-day chain (CVE-2026-15409 SSRF/websocket tunnel + CVE-2026-15410 path-traversal LPE to root) against internet-facing SonicWall SMA1000 Series remote access appliances, followed by credential/session/TOTP seed harvesting and VPN-less lateral movement into Active Directory via the appliance's LDAP service account using anomalous workstation names. These behaviors map to network edge / remote access asset classes and produce observable telemetry in appliance logs (extraweb_access.log, ctrl-service.log), network flows, and domain controller authentication logs. Product-scoped to specific SMA1000 models/versions; post-exploitation AD activity is broadly relevant for hunt and detection engineering in environments with SonicWall SMA or similar perimeter appliances.",
+  "key_ttps_present": [
+    "T1190 Exploitation of Public-Facing Application (CVE-2026-15409 wsproxy SSRF)",
+    "T1068 Exploitation for Privilege Escalation (CVE-2026-15410 path traversal)",
+    "T1059 Command and Scripting Interpreter",
+    "T1003 OS Credential Dumping / session & TOTP seed theft",
+    "T1078 Valid Accounts (appliance LDAP service account)",
+    "T1021 Remote Services / lateral movement via AD NTLM from appliance IP",
+    "T1550.002 Use Alternate Authentication Material (NTLM)",
+    "T1572 Protocol Tunneling (websocket to localhost services)"
+  ],
+  "product_scoped": true,
+  "matching_products": [
+    "SonicWall SMA1000 Series (models 6210, 7210, 8200v)",
+    "SonicWall WorkPlace application (port 443 /wsproxy)",
+    "Active Directory domain controllers (lateral movement target)",
+    "Network edge / remote access appliances"
+  ]
+}

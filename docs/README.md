@@ -6,6 +6,8 @@ Conceptual documentation for **thrintellyst-workflow**: prompts and process for 
 
 | Document | Description |
 |----------|-------------|
+| [pitch.md](pitch.md) | Justification and pitch: structured handoffs for intel-driven defense |
+| [pitch-slides.md](pitch-slides.md) | Slide-by-slide PowerPoint copy deck (on-slide text + presenter notes) |
 | [problem.md](problem.md) | Problem definition, scope, and desired end state |
 | [sources.md](sources.md) | Source citations and how to attribute them |
 | [schema.md](schema.md) | Hunt package schema and quality criteria |

@@ -30,6 +30,8 @@ Full citations: [docs/sources.md](docs/sources.md).
 
 | Document | Status |
 |----------|--------|
+| [docs/pitch.md](docs/pitch.md) | Pitch / justification for the workflow |
+| [docs/pitch-slides.md](docs/pitch-slides.md) | PowerPoint copy deck (slides + presenter notes) |
 | [docs/problem.md](docs/problem.md) | Problem definition |
 | [docs/sources.md](docs/sources.md) | Source attribution |
 | [docs/schema.md](docs/schema.md) | Hunt package schema and quality criteria |

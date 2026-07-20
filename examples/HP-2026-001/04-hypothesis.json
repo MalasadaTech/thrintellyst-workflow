@@ -1,0 +1,4 @@
+{
+  "hypothesis": "If TAG-150 ClickFix → Deno → NightshadeC2 activity is present in the environment, we should observe PowerShell or MSI activity that installs or invokes deno.exe with -A flags, followed by HKCU Run key creation referencing conhost.exe --headless + deno.exe and a .js file under AppData\\Roaming, HTTP traffic to suspicious domains with JWT-like authorization headers or /message-event paths, and subsequent Python processes performing reflective PE loads or AES decryption of large encrypted containers.",
+  "style": "hunt"
+}

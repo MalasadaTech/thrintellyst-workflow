@@ -1,0 +1,177 @@
+[
+  {
+    "technique_id": "T1204.002",
+    "starters": [
+      {
+        "description": "Detect ClickFix-style PowerShell download cradles executed via Win+R / Run dialog (parent often explorer.exe or short command-line).",
+        "logic": "process_creation where process_name == \"powershell.exe\" AND command_line CONTAINS \"iex\" AND (command_line CONTAINS \"wget\" OR command_line CONTAINS \"Invoke-WebRequest\" OR command_line CONTAINS \"iwr\") AND (command_line CONTAINS \"-UseBasicParsing\" OR command_line CONTAINS \"Hidden\") AND parent_process_name IN (\"explorer.exe\", \"RuntimeBroker.exe\")",
+        "data_sources_hint": ["process_creation", "command_line"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1059.001",
+    "starters": [
+      {
+        "description": "PowerShell installing or invoking Deno / Scoop / winget in suspicious context, or setting HKCU Run keys.",
+        "logic": "process_creation where process_name == \"powershell.exe\" AND (command_line CONTAINS \"deno\" OR command_line CONTAINS \"scoop\" OR command_line CONTAINS \"winget install\" OR command_line CONTAINS \"Set-ItemProperty\" AND command_line CONTAINS \"CurrentVersion\\\\Run\")",
+        "data_sources_hint": ["process_creation", "command_line", "script_block_logging"]
+      },
+      {
+        "description": "Griffin20.ps1 or similar AI-looking PowerShell that modifies PATH and installs runtimes.",
+        "logic": "script_block_logging OR file_creation where file_name ENDS_WITH \".ps1\" AND (content CONTAINS \"RemoteSigned\" AND content CONTAINS \"scoop\" AND content CONTAINS \"deno\")",
+        "data_sources_hint": ["script_block_logging", "file_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1218.007",
+    "starters": [
+      {
+        "description": "Msiexec launching PowerShell or writing unusual .ps1 files shortly after network download.",
+        "logic": "process_creation where process_name == \"msiexec.exe\" AND (child_process_name == \"powershell.exe\" OR command_line CONTAINS \"/i\" AND network_connection shortly before)",
+        "data_sources_hint": ["process_creation", "network_flow", "file_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1547.001",
+    "starters": [
+      {
+        "description": "HKCU Run key creation with value data containing conhost.exe --headless and deno.exe -A.",
+        "logic": "registry where registry_path CONTAINS \"Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\" AND registry_value_data CONTAINS \"conhost.exe\" AND registry_value_data CONTAINS \"deno.exe\" AND registry_value_data CONTAINS \"-A\"",
+        "data_sources_hint": ["registry"]
+      },
+      {
+        "description": "Suspicious Run key names that look like short hex (e.g. 1330705b) pointing to AppData\\Roaming\\*.js executed via Deno.",
+        "logic": "registry where registry_path CONTAINS \"\\\\Run\" AND registry_value_name MATCHES \"^[0-9a-f]{8}$\" AND registry_value_data CONTAINS \"AppData\\\\Roaming\" AND registry_value_data CONTAINS \".js\"",
+        "data_sources_hint": ["registry"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1059.007",
+    "starters": [
+      {
+        "description": "deno.exe process started with -A (allow all permissions) flag, especially from non-standard paths or Scoop install location.",
+        "logic": "process_creation where process_name == \"deno.exe\" AND command_line CONTAINS \"-A\" AND (command_line CONTAINS \".js\" OR parent_process_name IN (\"powershell.exe\", \"conhost.exe\", \"cmd.exe\"))",
+        "data_sources_hint": ["process_creation", "command_line", "edr_process"]
+      },
+      {
+        "description": "Deno binary installed under user Scoop path shortly before suspicious network activity.",
+        "logic": "file_creation where file_path CONTAINS \"scoop\\\\apps\\\\deno\" AND process_name IN (\"powershell.exe\", \"winget.exe\", \"scoop.exe\")",
+        "data_sources_hint": ["file_creation", "process_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1071.001",
+    "starters": [
+      {
+        "description": "HTTP traffic to /message-event, /user, or /health endpoints, or presence of JWT-like Authorization headers with buildId/userId fields.",
+        "logic": "http_logs OR network_flow where url_path IN (\"/message-event\", \"/user\", \"/health\") OR (request_headers CONTAINS \"Authorization\" AND request_body CONTAINS \"buildId\" AND request_body CONTAINS \"accessTokenHash\")",
+        "data_sources_hint": ["http_logs", "network_flow", "dns"]
+      },
+      {
+        "description": "DNS or connections to known TAG-150 related domains from this campaign (webstizkgao.com, columbnezhjdq.com, smallsmokik.com) or similar patterns.",
+        "logic": "dns where query_name IN (\"webstizkgao.com\", \"columbnezhjdq.com\", \"smallsmokik.com\") OR query_name CONTAINS \"smok\" OR query_name CONTAINS \"stizk\"",
+        "data_sources_hint": ["dns", "network_flow"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1105",
+    "starters": [
+      {
+        "description": "deno.exe or powershell.exe downloading .js / .pyc / encrypted containers from non-CDN hosts, followed by immediate execution.",
+        "logic": "process_creation where (process_name == \"deno.exe\" OR process_name == \"powershell.exe\") AND network_connection AND (file_creation of \".js\" OR \".pyc\" OR large binary shortly after)",
+        "data_sources_hint": ["process_creation", "network_flow", "file_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1055.001",
+    "starters": [
+      {
+        "description": "Process injection indicators into browser processes (chrome.exe, msedge.exe etc.) involving VirtualAllocEx / CreateRemoteThread from a Deno or Python parent, or named pipe creation mimicking browser pipes.",
+        "logic": "module_load OR process_injection where target_process_name IN (\"chrome.exe\", \"msedge.exe\", \"brave.exe\", \"opera.exe\") AND (source_process_name CONTAINS \"deno\" OR source_process_name CONTAINS \"python\") AND api_call IN (\"VirtualAllocEx\", \"WriteProcessMemory\", \"CreateRemoteThread\")",
+        "data_sources_hint": ["module_load", "edr_process", "process_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1555.003",
+    "starters": [
+      {
+        "description": "Access to browser credential stores, Login Data, Cookies, or extension directories (especially password-manager / wallet extension IDs) by non-browser processes such as deno.exe or python.exe.",
+        "logic": "file_access where (file_path CONTAINS \"\\\\User Data\\\\Default\\\\Login Data\" OR file_path CONTAINS \"Cookies\" OR file_path CONTAINS \"Local Extension Settings\" OR file_path CONTAINS \"bhghoamapcdpbohphigoooaddinpkbai\" OR file_path CONTAINS \"nkbihfbeogaeaoehlefnkodbefgpgknn\") AND process_name NOT IN (\"chrome.exe\", \"msedge.exe\", \"firefox.exe\", \"brave.exe\")",
+        "data_sources_hint": ["file_creation", "edr_process", "browser_history_artifacts"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1620",
+    "starters": [
+      {
+        "description": "Python process performing VirtualAlloc + VirtualProtect (RW -> RX) on large memory regions, or loading reflective PE indicators, especially after downloading install.pyc or files with high-entropy names.",
+        "logic": "process_creation where process_name CONTAINS \"python\" AND (command_line CONTAINS \"install.pyc\" OR module_load of unusual PE) OR memory_allocation where protection_change == \"PAGE_EXECUTE_READ\" AND size > 1MB AND process_name CONTAINS \"python\"",
+        "data_sources_hint": ["process_creation", "module_load", "edr_process"]
+      },
+      {
+        "description": "Presence of high-entropy or specifically named encrypted containers (e.g. *.MOa) written by PowerShell/Python shortly before reflective activity.",
+        "logic": "file_creation where file_name ENDS_WITH \".MOa\" OR (file_entropy > 7.5 AND file_size > 500KB AND process_name IN (\"powershell.exe\", \"python.exe\"))",
+        "data_sources_hint": ["file_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1005",
+    "starters": [
+      {
+        "description": "DenoRAT-like collection: rapid sequence of sysinfo, screenshot, fs-list, stealer activity from a Deno process talking to C2.",
+        "logic": "process_creation where process_name == \"deno.exe\" AND network_connection AND (child or subsequent file_access to browser dirs OR screenshot APIs OR drive enumeration)",
+        "data_sources_hint": ["process_creation", "network_flow", "file_creation", "edr_process"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1082",
+    "starters": [
+      {
+        "description": "Process enumerating multiple AV product installation paths (Defender, CrowdStrike, SentinelOne, ESET, etc.) in a short time window.",
+        "logic": "file_access OR process_creation where (file_path CONTAINS \"Windows Defender\" AND file_path CONTAINS \"CrowdStrike\" AND file_path CONTAINS \"SentinelOne\") OR command_line CONTAINS multiple AV vendor strings",
+        "data_sources_hint": ["file_creation", "process_creation", "command_line"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1057",
+    "starters": [
+      {
+        "description": "CreateToolhelp32Snapshot / Process32First calls from deno.exe or unusual processes looking for browser executables.",
+        "logic": "api_call where api_name IN (\"CreateToolhelp32Snapshot\", \"Process32First\", \"Process32Next\") AND process_name == \"deno.exe\" AND subsequent process_name matches browser",
+        "data_sources_hint": ["edr_process"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1113",
+    "starters": [
+      {
+        "description": "Screenshot APIs (BitBlt, GetDC, etc. from user32/gdi32) called by deno.exe followed by base64 or network send.",
+        "logic": "api_call where (api_name CONTAINS \"BitBlt\" OR api_name CONTAINS \"GetDC\" OR module == \"gdi32.dll\") AND process_name == \"deno.exe\" AND network_connection shortly after",
+        "data_sources_hint": ["edr_process", "network_flow"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1059.006",
+    "starters": [
+      {
+        "description": "PowerShell downloading and executing Python packages or .pyc files (especially install.pyc) from non-standard sources, followed by Python process activity.",
+        "logic": "process_creation where process_name == \"powershell.exe\" AND command_line CONTAINS \"python\" AND (command_line CONTAINS \"install.pyc\" OR network_download of .pyc) OR process_name CONTAINS \"python\" AND parent_process_name == \"powershell.exe\" AND command_line CONTAINS \"-c\" OR file of high entropy",
+        "data_sources_hint": ["process_creation", "command_line", "file_creation", "network_flow"]
+      }
+    ]
+  }
+]

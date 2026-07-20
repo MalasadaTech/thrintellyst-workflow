@@ -1,0 +1,10 @@
+{
+  "pass": true,
+  "gaps": [],
+  "warnings": [
+    "No organization-specific org-profile.md was available; relevance assessed as broadly applicable to Windows endpoint environments. Matching products left empty.",
+    "ABE DLL injection (T1055.001) was documented as a DenoRAT capability but explicitly noted as not observed in this incident; included with that caveat.",
+    "Some NightshadeC2 capability details draw from the linked prior eSentire reporting for context but core chain and observables are grounded in the primary article.",
+    "Query starters are intentionally high-level skeletons, not production rules; SIEM/EDR syntax will need localization."
+  ]
+}

@@ -96,3 +96,14 @@ These are not “this project’s” publications but appear in the primary sour
 | **MITRE D3FEND** | Defender countermeasure mapping (emphasized in Tsamis briefing for response/COA language) | https://d3fend.mitre.org/ |
 | **Sigma** | Portable detection-as-code patterns (used in Tsamis briefing hunt-execution example) | https://github.com/SigmaHQ/sigma |
 | **PEAK** | Hunt lifecycle framing used by HEARTH (Prepare, Execute, Act with Knowledge) | See HEARTH / Splunk PEAK materials above |
+
+---
+
+## How to cite this repository’s documentation
+
+When documenting derived process or prompts in this repo, prefer:
+
+1. **Inline attribution** to the source that introduced the concept (e.g., structured intel handoff → Tsamis 2026; “hunt package” → Analyst1; PEAK-aligned hunt template patterns → HEARTH).  
+2. **This sources file** for full bibliographic detail. Primary sources are ordered by **project inspiration** (Tsamis first).  
+3. For the Tsamis briefing, always note **date delivered (24 June 2026)**, **venue (Cyber Hawaii Annual Cybersecurity Conference)**, and **not publicly released**. The local PDF is gitignored and is not a public distribution channel.  
+4. Label **project extensions** clearly when documenting fields not present in the primary sources (e.g., dual Hunt/DE audience, `affected_products` as effectively required for CVE-scoped intel).

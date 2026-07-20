@@ -8,7 +8,9 @@ There is no established open documentation for **building a hunt package**, and 
 
 ## Core idea
 
-CTI that stays as narrative reports or raw IOC lists often fails at the handoff to threat hunters. A **hunt package** is the intelligence product that makes the handoff operational: ATT&CK-mapped behaviors, hunter-oriented context, and starting points for queries—not finished detection rules.
+CTI that stays as narrative reports or raw IOC lists often fails at the handoff to operational teams. A **hunt package** is the intelligence product that makes the handoff operational: ATT&CK-mapped behaviors, context for interpretation, and starting points for queries—not finished detection rules.
+
+Packages are written for **threat hunters**, **detection engineers**, or **both**, after a relevance check against the organization’s technology inventory ([docs/org-profile.md](docs/org-profile.md)).
 
 See the full problem statement: [docs/problem.md](docs/problem.md).
 
@@ -24,14 +26,25 @@ Listed in **inspiration order** (what started this project first).
 
 Full citations: [docs/sources.md](docs/sources.md).
 
+## Documentation map
+
+| Document | Status |
+|----------|--------|
+| [docs/problem.md](docs/problem.md) | Problem definition |
+| [docs/sources.md](docs/sources.md) | Source attribution |
+| [docs/schema.md](docs/schema.md) | Hunt package schema and quality criteria |
+| [docs/workflow.md](docs/workflow.md) | CTI → hunt package workflow |
+| [docs/prompts-and-agents.md](docs/prompts-and-agents.md) | Prompts and agent specifications |
+| [docs/org-profile.md](docs/org-profile.md) | Organization technology inventory (local relevance) |
+
 ## Repository status
 
-Early documentation phase. Current focus:
+Core documentation for problem, schema, workflow, and agents is in place.
 
-1. Problem definition  
-2. Source attribution  
-3. (Next) Hunt package schema and workflow  
-4. (Later) Prompt / agent designs  
+**Next:**
+
+1. Example package(s) with sample input/output (e.g., Salt Typhoon or a CVE case)  
+2. Evaluation criteria for agent output quality  
 
 ## License / use
 

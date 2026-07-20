@@ -1,0 +1,4 @@
+{
+  "hypothesis": "If ACR Stealer ClickFix activity is present, we should observe users executing pasted commands that spawn rundll32.exe loading remote WebDAV DLLs (GUID@ssl paths or pushd-mounted shares) or mshta.exe fetching remote HTA content, followed by heavily obfuscated PowerShell that clears history, drops or extracts content under %LocalAppData%\\Temp\\* (e.g., LogiOptionsPlus*), launches bundled pythonw.exe, creates a hidden Autoupdate-style scheduled task, performs timestomping against notepad.exe, downloads JPEG images for steganographic payload extraction, and ultimately accesses Chromium Login Data / Web Data stores via DPAPI while staging PDFs and Office documents.",
+  "style": "hunt"
+}

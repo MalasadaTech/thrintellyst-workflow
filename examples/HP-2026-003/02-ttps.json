@@ -1,0 +1,106 @@
+{
+  "techniques": [
+    {
+      "id": "T1204.004",
+      "name": "User Execution: Malicious Copy and Paste",
+      "source_excerpt": "ClickFix-style pages asking the user to paste commands into Run, Command Prompt, PowerShell, or a terminal. ... a ClickFix prompt, likely delivered through malvertising or SEO-manipulated search results, instructs the target user to run a command that launches cmd.exe.",
+      "notes": "Primary initial access vector for both chains; also known as ClickFix / FakeCAPTCHA social engineering."
+    },
+    {
+      "id": "T1218.011",
+      "name": "System Binary Proxy Execution: Rundll32",
+      "source_excerpt": "The command subsequently invokes rundll32.exe to load a DLL from a remote WebDAV share accessed over HTTPS. The WebDAV path commonly uses a GUID-based directory structure and filenames designed to resemble legitimate resources (for example, google.ct).",
+      "notes": "Core of Chain 1; variants include pushd-mounted shares and conhost --headless obfuscation."
+    },
+    {
+      "id": "T1218.005",
+      "name": "System Binary Proxy Execution: Mshta",
+      "source_excerpt": "The execution chain begins when the victim encounters a ClickFix prompt that triggers a command spawning MSHTA to fetch and execute remote HTA content from a threat actor-controlled domain. The embedded VBScript loader abuses COM objects to decode and execute encoded PowerShell content.",
+      "notes": "Core of Chain 2."
+    },
+    {
+      "id": "T1059.001",
+      "name": "Command and Scripting Interpreter: PowerShell",
+      "source_excerpt": "executes a heavily obfuscated PowerShell script ... employs excessive arithmetic no-ops, dead loops, fake control flow, and randomized variable names ... clears PowerShell command history to reduce forensic visibility. ... PowerShell generates a victim-specific identifier, disables certificate validation.",
+      "notes": "Present in both chains; heavy obfuscation and history clearing observed."
+    },
+    {
+      "id": "T1059.006",
+      "name": "Command and Scripting Interpreter: Python",
+      "source_excerpt": "launches a Python script using a bundled pythonw.exe instance ... The Python component is a loader for the final stealer. ... allocates executable memory using VirtualAlloc ... transfers execution through the Windows Fiber API (ConvertThreadToFiber, CreateFiber, and SwitchToFiber).",
+      "notes": "Chain 1 only; uses bundled (not system) pythonw.exe under %LocalAppData%\\Temp."
+    },
+    {
+      "id": "T1053.005",
+      "name": "Scheduled Task/Job: Scheduled Task",
+      "source_excerpt": "Establishes persistence through a hidden scheduled task disguised as a legitimate software update, ensuring execution at user sign-in. ... task names with Autoupdate-style wording ... Autoupdate",
+      "notes": "Chain 1 persistence; hidden task at user logon."
+    },
+    {
+      "id": "T1070.004",
+      "name": "Indicator Removal: File Deletion",
+      "source_excerpt": "removes previous deployments and terminates running instances before installation ... cleans up older deployments",
+      "notes": "Self-updating behavior that removes prior versions."
+    },
+    {
+      "id": "T1070.006",
+      "name": "Indicator Removal: Timestomp",
+      "source_excerpt": "copies timestamps from a trusted Windows binary (notepad.exe) to the deployed files",
+      "notes": "Timestomping of dropped files against notepad.exe."
+    },
+    {
+      "id": "T1027",
+      "name": "Obfuscated Files or Information",
+      "source_excerpt": "heavily obfuscated PowerShell script ... Dynamic API resolution, encoded string reconstruction, junk data removal, character shifting, string reversal, Base64 decoding, Zlib decompression ... randomized variable names, arithmetic no-ops, dead loops",
+      "notes": "Applies to PowerShell stages and Python loader."
+    },
+    {
+      "id": "T1027.003",
+      "name": "Obfuscated Files or Information: Steganography",
+      "source_excerpt": "the malware downloads a JPEG image and extracts encrypted payload data from the image pixels before decrypting, decompressing, and running it in memory. ... custom routines that extract an embedded payload from image pixels",
+      "notes": "Chain 2 payload delivery."
+    },
+    {
+      "id": "T1620",
+      "name": "Reflective Code Loading",
+      "source_excerpt": "Loads shellcode in memory using VirtualAlloc ... Windows Fiber API ... executes reflective shellcode using runtime-resolved APIs: LoadLibrary, GetProcAddress, VirtualAlloc, CreateThread, WaitForSingleObject",
+      "notes": "Both chains use in-memory execution; Fiber technique specific to Chain 1 Python loader."
+    },
+    {
+      "id": "T1555.003",
+      "name": "Credentials from Password Stores: Credentials from Web Browsers",
+      "source_excerpt": "Uses Windows DPAPI to decrypt browser passwords, cookies, tokens ... access to Chromium-based browser databases such as Login Data and Web Data ... Stages credentials, tokens, and documents for exfiltration",
+      "notes": "Primary objective of both chains."
+    },
+    {
+      "id": "T1005",
+      "name": "Data from Local System",
+      "source_excerpt": "collects PDFs, Microsoft 365 documents, and files stored in synchronized locations such as OneDrive and SharePoint ... Enumerates and collects PDFs from Desktop/Downloads",
+      "notes": "Document and synced-folder targeting."
+    },
+    {
+      "id": "T1071.001",
+      "name": "Application Layer Protocol: Web Protocols",
+      "source_excerpt": "remote WebDAV share accessed over HTTPS ... downloads a ZIP-packaged payload from a remote server ... downloads a JPEG image from image-hosting service",
+      "notes": "WebDAV over HTTPS and ordinary HTTPS downloads."
+    },
+    {
+      "id": "T1102",
+      "name": "Web Service",
+      "source_excerpt": "A notable variation in this campaign is the use of blockchain services for C2 resolution, utilizing a technique known as EtherHiding. ... By externalizing C2 information to the blockchain, operators could dynamically update infrastructure without modifying or redeploying the malware.",
+      "notes": "EtherHiding / blockchain dead-drop observed in some Chain 1 variants; also ordinary image hosts and actor domains."
+    },
+    {
+      "id": "T1564.003",
+      "name": "Hide Artifacts: Hidden Window",
+      "source_excerpt": "launches a Python script using a bundled pythonw.exe instance (no console window) ... conhost.exe --headless",
+      "notes": "Headless / windowless execution variants."
+    },
+    {
+      "id": "T1036.005",
+      "name": "Masquerading: Match Legitimate Name or Location",
+      "source_excerpt": "extracts it into a deceptive directory under %LocalAppData%\\Temp (for example, LogiOptionsPlus) ... filenames designed to resemble legitimate resources (for example, google.ct) ... hidden scheduled task disguised as a legitimate software update",
+      "notes": "Folder names, file names, and task names chosen to blend in."
+    }
+  ]
+}

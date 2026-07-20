@@ -1,0 +1,9 @@
+{
+  "pass": true,
+  "gaps": [],
+  "warnings": [
+    "No sample hashes were published in the primary Microsoft source; domain list is representative and expected to rotate.",
+    "EtherHiding / blockchain C2 is a variation observed in only a subset of Chain 1 activity.",
+    "affected_products left null because the intelligence is behavior-scoped rather than CVE/product-version-scoped; this is consistent with schema guidance."
+  ]
+}

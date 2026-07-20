@@ -1,0 +1,29 @@
+{
+  "produce_package": true,
+  "primary_audience": "both",
+  "rationale": "The intelligence describes highly actionable Windows endpoint behaviors: ClickFix social engineering leading to rundll32 WebDAV DLL loading, mshta.exe HTA execution, obfuscated PowerShell, bundled pythonw.exe loaders, hidden scheduled tasks, timestomping, PowerShell history clearing, steganographic JPEG payloads, in-memory shellcode via VirtualAlloc/Fiber APIs, and DPAPI-based browser credential + document theft. These map directly to common enterprise asset classes (Windows workstations, Chromium browsers, Microsoft 365 / OneDrive-synced data, PowerShell/script hosts). Behaviors are broadly applicable for both hunt and detection engineering; not narrowly product/CVE-scoped beyond generic Windows/Office/browser surface.",
+  "key_ttps_present": [
+    "T1204.004 User Execution: Malicious Copy and Paste",
+    "T1218.011 System Binary Proxy Execution: Rundll32",
+    "T1218.005 System Binary Proxy Execution: Mshta",
+    "T1059.001 Command and Scripting Interpreter: PowerShell",
+    "T1059.006 Command and Scripting Interpreter: Python",
+    "T1053.005 Scheduled Task/Job: Scheduled Task",
+    "T1070.004 Indicator Removal: File Deletion",
+    "T1070.006 Indicator Removal: Timestomp",
+    "T1027 Obfuscated Files or Information",
+    "T1027.003 Obfuscated Files or Information: Steganography",
+    "T1620 Reflective Code Loading",
+    "T1555.003 Credentials from Web Browsers",
+    "T1005 Data from Local System",
+    "T1071.001 Application Layer Protocol: Web Protocols",
+    "T1102 Web Service"
+  ],
+  "product_scoped": false,
+  "matching_products": [
+    "Windows endpoints (rundll32, mshta, conhost, scheduled tasks, PowerShell)",
+    "Chromium-based browsers (Chrome, Edge) credential stores",
+    "Microsoft 365 / OneDrive / SharePoint synced folders",
+    "Python runtime (bundled pythonw.exe)"
+  ]
+}

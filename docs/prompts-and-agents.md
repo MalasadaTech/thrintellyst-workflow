@@ -4,6 +4,8 @@
 
 Define discrete, reviewable prompts and agent roles that assist a CTI analyst in producing schema-compliant packages according to the [workflow](workflow.md).
 
+**Runnable implementations:** [../agents/](../agents/README.md) (one file per agent, `01`–`07`). This document is the design authority; keep agent files in sync when specs change.
+
 **Core principle (Tsamis)**: Process and common languages first. AI accelerates translation and drafting only after the schema and workflow exist. Humans retain ownership of relevance, quality, and operational outcomes.
 
 ## Design rules
@@ -307,5 +309,5 @@ This supports later evaluation and continuous improvement of the prompts.
 
 ## Next
 
-- Example prompts with sample input/output (Salt Typhoon or a CVE case)
+- Run the [agents](../agents/README.md) on a CTI report; save I/O under [examples](../examples/README.md)
 - Evaluation criteria for agent output quality

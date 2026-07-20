@@ -34,16 +34,18 @@ Full citations: [docs/sources.md](docs/sources.md).
 | [docs/sources.md](docs/sources.md) | Source attribution |
 | [docs/schema.md](docs/schema.md) | Hunt package schema and quality criteria |
 | [docs/workflow.md](docs/workflow.md) | CTI → hunt package workflow |
-| [docs/prompts-and-agents.md](docs/prompts-and-agents.md) | Prompts and agent specifications |
+| [docs/prompts-and-agents.md](docs/prompts-and-agents.md) | Prompt and agent specifications (design authority) |
 | [docs/org-profile.md](docs/org-profile.md) | Organization technology inventory (local relevance) |
+| [agents/](agents/README.md) | Runnable agent prompts (01–07) |
+| [examples/](examples/README.md) | Worked pipeline runs and final packages |
 
 ## Repository status
 
-Core documentation for problem, schema, workflow, and agents is in place.
+Core documentation and **runnable agents** are in place.
 
 **Next:**
 
-1. Example package(s) with sample input/output (e.g., Salt Typhoon or a CVE case)  
+1. Run the pipeline on a CTI report; save outputs under [examples/](examples/README.md)  
 2. Evaluation criteria for agent output quality  
 
 ## License / use

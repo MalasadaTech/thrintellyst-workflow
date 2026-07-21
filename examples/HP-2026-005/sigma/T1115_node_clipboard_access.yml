@@ -1,0 +1,31 @@
+title: Clipboard Access by Node.js Process
+id: b8c9d0e1-f2a3-4567-bcde-678901234567
+status: experimental
+description: Detects Node.js processes performing clipboard access (GetClipboardData / OpenClipboard or equivalent), matching the OTTERCOOKIE clipboard collector component.
+references:
+  - https://www.cryptika.com/north-korean-hackers-hide-ottercookie-malware-in-svg-images-to-backdoor-developers/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: process_access
+  product: windows
+detection:
+  selection:
+    Image|endswith:
+      - '\node.exe'
+      - '/node'
+    CallTrace|contains:
+      - 'user32.dll'
+    GrantedAccess|contains:
+      - '0x1'
+  # Note: Exact API telemetry depends on EDR; alternative is clipboard monitoring events
+  condition: selection
+falsepositives:
+  - Legitimate Electron or Node GUI applications that interact with the clipboard
+  - Developer tools and automation scripts
+level: medium
+tags:
+  - attack.collection
+  - attack.t1115
+  - campaign.contagious_interview
+  - malware.ottercookie

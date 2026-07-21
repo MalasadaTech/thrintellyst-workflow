@@ -1,0 +1,20 @@
+{
+  "produce_package": true,
+  "primary_audience": "both",
+  "rationale": "The intelligence describes highly actionable, multi-stage behaviors targeting software developers via social-engineered coding assessments: SVG-embedded Base64 payloads, server-side JS reconstruction/execution (serverValidation.js), credential/wallet/file/clipboard theft, and Socket.IO C2. These map directly to common enterprise asset classes (developer workstations, Node.js/JavaScript environments, browsers, source-code repositories, cloud credentials). No narrow product/CVE scoping; behaviors are broadly applicable wherever developers run untrusted local projects.",
+  "key_ttps_present": [
+    "T1566.001 Spearphishing Attachment (or Link) via fake job/coding test",
+    "T1204.002 User Execution: Malicious File (project archives + local server start)",
+    "T1027.013 Encrypted/Encoded File (Base64 in SVG HTML comments)",
+    "T1059.007 Command and Scripting Interpreter: JavaScript (serverValidation.js + recovered payload)",
+    "T1105 Ingress Tool Transfer (payload fragments from assets)",
+    "T1071.001 Application Layer Protocol: Web Protocols (Socket.IO C2 to rightwidth.dev)",
+    "T1555.003 Credentials from Web Browsers",
+    "T1555 Credentials from Password Stores (crypto wallets)",
+    "T1005 Data from Local System (file stealer)",
+    "T1115 Clipboard Data",
+    "T1059.007 / T1106 Native API or remote access via Socket.IO"
+  ],
+  "product_scoped": false,
+  "matching_products": []
+}

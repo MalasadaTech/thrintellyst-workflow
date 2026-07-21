@@ -1,0 +1,32 @@
+title: Node Process Reading Multiple Flag SVGs at Runtime
+id: a7b8c9d0-e1f2-3456-abcd-567890123456
+status: experimental
+description: Detects a Node.js process that accesses multiple country-flag SVG files in a short time window, consistent with payload fragment collection by serverValidation.js.
+references:
+  - https://www.cryptika.com/north-korean-hackers-hide-ottercookie-malware-in-svg-images-to-backdoor-developers/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    Image|endswith:
+      - '\node.exe'
+      - '/node'
+    TargetFilename|endswith:
+      - '.svg'
+    TargetFilename|contains:
+      - 'AE.svg'
+      - 'AF.svg'
+  timeframe: 30s
+  condition: selection | count(TargetFilename) by Image > 1
+falsepositives:
+  - Legitimate applications that load multiple flag SVGs for UI (rare for Node server processes)
+level: medium
+tags:
+  - attack.command_and_control
+  - attack.t1105
+  - attack.t1059.007
+  - campaign.contagious_interview
+  - malware.ottercookie

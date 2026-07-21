@@ -1,0 +1,36 @@
+title: Suspicious Country-Flag SVG in Project Assets
+id: f6a7b8c9-d0e1-2345-fabc-456789012345
+status: experimental
+description: Detects creation of country-flag named SVG files (AE.svg, AF.svg) inside common web project asset directories, used by Contagious Interview to masquerade malicious payload carriers.
+references:
+  - https://www.cryptika.com/north-korean-hackers-hide-ottercookie-malware-in-svg-images-to-backdoor-developers/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection_name:
+    TargetFilename|endswith:
+      - '\AE.svg'
+      - '\AF.svg'
+      - '/AE.svg'
+      - '/AF.svg'
+  selection_path:
+    TargetFilename|contains:
+      - '\assets\'
+      - '\public\'
+      - '\images\'
+      - '\static\'
+      - '/assets/'
+      - '/public/'
+      - '/images/'
+  condition: selection_name and selection_path
+falsepositives:
+  - Legitimate e-commerce or internationalization projects that include country-flag SVGs
+level: medium
+tags:
+  - attack.defense_evasion
+  - attack.t1036.005
+  - campaign.contagious_interview
+  - malware.ottercookie

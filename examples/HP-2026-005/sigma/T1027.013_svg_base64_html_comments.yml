@@ -1,0 +1,31 @@
+title: SVG with Embedded Base64 in HTML Comments
+id: c3d4e5f6-a7b8-9012-cdef-123456789012
+status: experimental
+description: Detects creation or modification of SVG files containing long Base64 strings inside HTML comment blocks, a technique used by Contagious Interview actors to hide OTTERCOOKIE payload fragments.
+references:
+  - https://www.cryptika.com/north-korean-hackers-hide-ottercookie-malware-in-svg-images-to-backdoor-developers/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection_ext:
+    TargetFilename|endswith: '.svg'
+  selection_content:
+    # Content inspection required (YARA, EDR content scan, or file analysis)
+    Contents|contains:
+      - '<!--'
+      - '-->'
+    Contents|re: '[A-Za-z0-9+/]{80,}={0,2}'
+  condition: selection_ext and selection_content
+falsepositives:
+  - SVGs that legitimately embed large Base64 images or fonts inside comments (rare)
+  - Design tools that store metadata in comments
+level: medium
+tags:
+  - attack.defense_evasion
+  - attack.t1027.013
+  - attack.t1027
+  - campaign.contagious_interview
+  - malware.ottercookie

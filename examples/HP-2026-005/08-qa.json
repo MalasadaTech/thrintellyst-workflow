@@ -1,0 +1,9 @@
+{
+  "pass": true,
+  "gaps": [],
+  "warnings": [
+    "Sigma rules for T1566.001, T1555 (parent), T1005, T1106, T1027 rely on correlation or content inspection that may need additional org-specific log sources or YARA.",
+    "No file hashes were published in the source; archive-name and domain indicators are the primary static IOCs.",
+    "Clipboard and multi-SVG access detections are EDR/API-telemetry dependent and may require tuning."
+  ]
+}

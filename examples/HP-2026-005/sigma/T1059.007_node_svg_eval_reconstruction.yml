@@ -1,0 +1,37 @@
+title: Node.js Dynamic Execution After Reading SVG Assets
+id: b2c3d4e5-f6a7-8901-bcde-f12345678901
+status: experimental
+description: Detects Node.js processes that read SVG files and subsequently perform dynamic code evaluation (eval, Function constructor, or similar), consistent with OTTERCOOKIE payload reconstruction from HTML comments in flag SVGs.
+references:
+  - https://www.cryptika.com/north-korean-hackers-hide-ottercookie-malware-in-svg-images-to-backdoor-developers/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_node:
+    Image|endswith:
+      - '\node.exe'
+      - '/node'
+  selection_svg:
+    CommandLine|contains:
+      - '.svg'
+      - 'readFileSync'
+      - 'readFile'
+  selection_eval:
+    CommandLine|contains:
+      - 'eval('
+      - 'Function('
+      - 'new Function'
+  condition: selection_node and selection_svg and selection_eval
+falsepositives:
+  - Legitimate build tools or SVG processing libraries that use dynamic evaluation
+  - Developer testing of SVG parsers
+level: high
+tags:
+  - attack.execution
+  - attack.t1059.007
+  - attack.t1027.013
+  - campaign.contagious_interview
+  - malware.ottercookie

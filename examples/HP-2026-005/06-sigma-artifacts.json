@@ -1,0 +1,58 @@
+[
+  {
+    "technique_id": "T1204.002",
+    "title": "Suspicious Node/NPM Execution of serverValidation.js",
+    "path": "sigma/T1204.002_serverValidation_js_execution.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1059.007",
+    "title": "Node.js Dynamic Execution After Reading SVG Assets",
+    "path": "sigma/T1059.007_node_svg_eval_reconstruction.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1027.013",
+    "title": "SVG with Embedded Base64 in HTML Comments",
+    "path": "sigma/T1027.013_svg_base64_html_comments.yml",
+    "level": "medium",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1071.001",
+    "title": "Network Connection to rightwidth.dev C2 Infrastructure",
+    "path": "sigma/T1071.001_rightwidth_dev_c2.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1555.003",
+    "title": "Node Process Accessing Browser Credential Stores",
+    "path": "sigma/T1555.003_node_browser_cred_access.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1036.005",
+    "title": "Suspicious Country-Flag SVG in Project Assets",
+    "path": "sigma/T1036.005_flag_svg_masquerade.yml",
+    "level": "medium",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1105",
+    "title": "Node Process Reading Multiple Flag SVGs at Runtime",
+    "path": "sigma/T1105_node_multi_svg_read.yml",
+    "level": "medium",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1115",
+    "title": "Clipboard Access by Node.js Process",
+    "path": "sigma/T1115_node_clipboard_access.yml",
+    "level": "medium",
+    "status": "candidate"
+  }
+]

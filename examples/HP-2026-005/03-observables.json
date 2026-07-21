@@ -1,0 +1,102 @@
+{
+  "behavioral_observables": [
+    {
+      "technique_id": "T1566.001",
+      "observable": "Job postings or direct messages in Slack (or similar community channels) offering coding assessments or developer interview tasks that deliver project archives containing the malicious e-commerce application.",
+      "source_context": "The campaign reportedly began with job messages posted in a community Slack channel, followed by direct contact and a request to finish a coding assessment."
+    },
+    {
+      "technique_id": "T1204.002",
+      "observable": "User downloads and extracts archives (e.g., next-ecommerce-private-main.zip, shopping-platform-main.zip, ecommerce-platform.zip, shopping-platform.rar, shop-main.zip) then runs the project locally (node / npm start), triggering serverValidation.js on server boot.",
+      "source_context": "victims receive a working e-commerce project ... asked to run it locally. ... the hidden routine runs automatically whenever the server boots."
+    },
+    {
+      "technique_id": "T1027.013",
+      "observable": "SVG files named after country flags (AE.svg, AF.svg and similar) located in the project assets folder contain Base64-encoded payload fragments embedded inside HTML comment blocks (<!-- ... -->).",
+      "source_context": "SVG files depicting country flags, including AE.svg and AF.svg, in the project’s assets folder. Each image looked harmless, but HTML comment blocks held Base64-encoded pieces of the payload."
+    },
+    {
+      "technique_id": "T1059.007",
+      "observable": "serverValidation.js (or equivalent server-side JS) reads multiple SVG assets, concatenates Base64 fragments extracted from HTML comments, decodes them, and executes the recovered JavaScript (via eval or equivalent dynamic execution) at server startup time.",
+      "source_context": "A JavaScript file named serverValidation.js reads the SVG files, joins the fragments, and executes the recovered code. ... look closely for dynamic code execution such as eval() or code that reads image files."
+    },
+    {
+      "technique_id": "T1105",
+      "observable": "Malicious payload is delivered as fragmented Base64 strings inside static SVG assets of the project repository/archive; reconstruction occurs only at runtime by serverValidation.js.",
+      "source_context": "its assets contain fragments of malicious code that are quietly rebuilt when the server starts."
+    },
+    {
+      "technique_id": "T1071.001",
+      "observable": "Post-execution C2 communications using Socket.IO over HTTPS/WebSocket to rightwidth.dev and subdomains (ldb.rightwidth.dev, upload.rightwidth.dev, controller.rightwidth.dev, file.rightwidth.dev).",
+      "source_context": "a remote-access component using Socket.IO. ... monitor or restrict connections to the identified rightwidth[.]dev infrastructure"
+    },
+    {
+      "technique_id": "T1555.003",
+      "observable": "OTTERCOOKIE stealer component harvests browser-stored credentials, cookies, and sessions from Chromium/Gecko-based browsers on the developer workstation.",
+      "source_context": "a browser credential and cryptocurrency-wallet stealer ... OTTERCOOKIE credential theft features, which include cross-platform collection capabilities."
+    },
+    {
+      "technique_id": "T1555",
+      "observable": "Crypto-wallet stealer targets browser extensions and local wallet data/stores associated with cryptocurrency wallets.",
+      "source_context": "browser credential and cryptocurrency-wallet stealer"
+    },
+    {
+      "technique_id": "T1005",
+      "observable": "File stealer enumerates and exfiltrates local files of interest (source code, configuration, keys, documents) from the developer machine.",
+      "source_context": "a file stealer ... can collect sensitive information and give an operator a way to run commands on an infected system. ... source-code access, cloud keys"
+    },
+    {
+      "technique_id": "T1115",
+      "observable": "Clipboard collector monitors and exfiltrates clipboard contents (likely targeting crypto addresses, passwords, tokens pasted by the developer).",
+      "source_context": "a clipboard collector"
+    },
+    {
+      "technique_id": "T1106",
+      "observable": "Remote-access module (via Socket.IO) accepts operator commands and executes them on the infected host, providing interactive or task-based control.",
+      "source_context": "remote-access component using Socket.IO ... give an operator a way to run commands on an infected system"
+    },
+    {
+      "technique_id": "T1036.005",
+      "observable": "Malicious SVGs use legitimate-looking country-flag filenames (AE.svg, AF.svg) and are placed in the expected assets/ directory of a functional e-commerce project so they blend with normal project structure.",
+      "source_context": "SVG files depicting country flags, including AE.svg and AF.svg, in the project’s assets folder. Each image looked harmless"
+    },
+    {
+      "technique_id": "T1027",
+      "observable": "Payload is split across multiple SVG files and further hidden inside HTML comments using Base64 to evade static scanning of project assets.",
+      "source_context": "HTML comment blocks held Base64-encoded pieces of the payload, allowing the malware to avoid obvious inspection and security scanning."
+    }
+  ],
+  "data_sources": [
+    "process_creation",
+    "command_line",
+    "file_creation",
+    "file_modification",
+    "script_execution",
+    "network_flow",
+    "dns",
+    "http_logs",
+    "websocket_logs",
+    "browser_history_artifacts",
+    "credential_store_access",
+    "clipboard_monitoring",
+    "edr_process",
+    "file_hash",
+    "email_or_chat_logs"
+  ],
+  "asset_classes": [
+    "developer_workstations",
+    "user_workstations",
+    "browsers",
+    "source_code_repositories",
+    "cloud_identity_and_keys",
+    "cryptocurrency_wallets",
+    "nodejs_javascript_runtimes"
+  ],
+  "affected_products": null,
+  "adversary_context": "North Korean-linked actors conducting Contagious Interview (REF9403) operations. Long-running campaign focused on social-engineering software developers via fake job opportunities and coding tests. Prior variants used malicious npm packages and fabricated portfolios; this iteration shifts payload delivery into SVG assets of otherwise functional project repositories to bypass install-script and package-manager controls. Primary motivation appears to be credential, source-code, cloud-key, and cryptocurrency theft from high-value developer endpoints.",
+  "extrapolation_flags": [
+    "Exact eval() or Function() usage inside serverValidation.js is inferred from source description of 'dynamic code execution' and 'executes the recovered code'; source does not publish the JS source.",
+    "Cross-platform collection is stated by source; specific OS targets beyond typical developer machines (Windows/macOS/Linux) not detailed.",
+    "Socket.IO is explicitly named; exact message formats, authentication, or beacon intervals are not provided in the public report."
+  ]
+}

@@ -1,0 +1,142 @@
+[
+  {
+    "technique_id": "T1566.001",
+    "starters": [
+      {
+        "description": "Detect inbound project archives or links delivered via Slack/chat in context of job or coding-test messages.",
+        "logic": "chat_or_email_logs where (message CONTAINS \"coding test\" OR message CONTAINS \"assessment\" OR message CONTAINS \"interview project\") AND (attachment_name ENDS_WITH \".zip\" OR attachment_name ENDS_WITH \".rar\" OR url CONTAINS \"github.com\" OR url CONTAINS \"gitlab\")",
+        "data_sources_hint": ["email_or_chat_logs", "file_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1204.002",
+    "starters": [
+      {
+        "description": "Local execution of Node/npm projects containing serverValidation.js shortly after archive extraction.",
+        "logic": "process_creation where (process_name IN (\"node.exe\", \"node\", \"npm\", \"npm.cmd\") AND command_line CONTAINS \"serverValidation\") OR (parent_process_name IN (\"node\", \"npm\") AND file_name == \"serverValidation.js\")",
+        "data_sources_hint": ["process_creation", "command_line", "file_creation"]
+      },
+      {
+        "description": "Presence of known malicious archive names on disk or in download folders.",
+        "logic": "file_creation where file_name IN (\"next-ecommerce-private-main.zip\", \"shopping-platform-main.zip\", \"ecommerce-platform.zip\", \"ecommerce-platform-main.zip\", \"shopping-platform.rar\", \"shop-main.zip\", \"ecommerce-main.zip\")",
+        "data_sources_hint": ["file_creation", "file_hash"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1027.013",
+    "starters": [
+      {
+        "description": "SVG files containing long Base64 strings inside HTML comments.",
+        "logic": "file_creation OR file_modification where file_name ENDS_WITH \".svg\" AND (content CONTAINS \"<!--\" AND content CONTAINS \"-->\" AND content MATCHES \"[A-Za-z0-9+/]{100,}={0,2}\")",
+        "data_sources_hint": ["file_creation", "file_modification", "script_execution"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1059.007",
+    "starters": [
+      {
+        "description": "Node process reading SVG assets then performing dynamic code execution (eval/Function/new Function).",
+        "logic": "process_creation OR script_execution where process_name IN (\"node\", \"node.exe\") AND (command_line CONTAINS \"eval(\" OR command_line CONTAINS \"Function(\" OR script_block CONTAINS \"readFileSync\" AND script_block CONTAINS \".svg\" AND script_block CONTAINS \"eval\")",
+        "data_sources_hint": ["process_creation", "command_line", "script_execution", "edr_process"]
+      },
+      {
+        "description": "Presence of serverValidation.js in project trees.",
+        "logic": "file_creation where file_name == \"serverValidation.js\"",
+        "data_sources_hint": ["file_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1105",
+    "starters": [
+      {
+        "description": "Runtime reconstruction of payload from multiple SVG files by a single JS process.",
+        "logic": "process_creation where process_name IN (\"node\", \"node.exe\") AND (file_access CONTAINS \"AE.svg\" OR file_access CONTAINS \"AF.svg\") AND subsequent network_connection to non-standard domains",
+        "data_sources_hint": ["process_creation", "file_creation", "network_flow"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1071.001",
+    "starters": [
+      {
+        "description": "Outbound Socket.IO / WebSocket or HTTPS connections to rightwidth.dev infrastructure.",
+        "logic": "network_flow OR dns OR http_logs where (destination_domain ENDS_WITH \"rightwidth.dev\" OR destination_domain IN (\"ldb.rightwidth.dev\", \"upload.rightwidth.dev\", \"controller.rightwidth.dev\", \"file.rightwidth.dev\")) OR (user_agent CONTAINS \"socket.io\" AND destination_domain NOT IN known_good_list)",
+        "data_sources_hint": ["network_flow", "dns", "http_logs", "websocket_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1555.003",
+    "starters": [
+      {
+        "description": "Non-browser processes accessing browser credential stores or Local Storage / Cookies paths shortly after Node server start.",
+        "logic": "process_creation OR file_access where process_name IN (\"node\", \"node.exe\") AND (file_path CONTAINS \"Login Data\" OR file_path CONTAINS \"Cookies\" OR file_path CONTAINS \"Web Data\" OR file_path CONTAINS \"Local Storage\") AND parent NOT IN browser_processes",
+        "data_sources_hint": ["process_creation", "file_creation", "credential_store_access", "edr_process"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1555",
+    "starters": [
+      {
+        "description": "Access to cryptocurrency wallet extension directories or wallet data files by unexpected processes.",
+        "logic": "file_access where (file_path CONTAINS \"MetaMask\" OR file_path CONTAINS \"Phantom\" OR file_path CONTAINS \"Electrum\" OR file_path CONTAINS \"wallet\") AND process_name IN (\"node\", \"node.exe\")",
+        "data_sources_hint": ["file_creation", "credential_store_access", "edr_process"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1005",
+    "starters": [
+      {
+        "description": "Bulk file enumeration or reads of source, config, or key files by Node process after serverValidation execution.",
+        "logic": "file_access where process_name IN (\"node\", \"node.exe\") AND (file_path CONTAINS \".env\" OR file_path CONTAINS \"id_rsa\" OR file_path CONTAINS \".pem\" OR file_path CONTAINS \"config\" OR file_path CONTAINS \"src/\") AND volume_of_reads > baseline",
+        "data_sources_hint": ["file_creation", "edr_process"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1115",
+    "starters": [
+      {
+        "description": "Clipboard access by Node or unknown processes in developer context.",
+        "logic": "process_creation OR api_call where process_name IN (\"node\", \"node.exe\") AND (api IN (\"GetClipboardData\", \"OpenClipboard\") OR clipboard_monitoring_event)",
+        "data_sources_hint": ["clipboard_monitoring", "edr_process"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1106",
+    "starters": [
+      {
+        "description": "Node process establishing persistent Socket.IO connection and subsequently spawning child processes or executing system commands.",
+        "logic": "process_creation where parent_process_name IN (\"node\", \"node.exe\") AND (process_name IN (\"cmd.exe\", \"powershell.exe\", \"bash\", \"sh\", \"osascript\") OR command_line CONTAINS \"child_process\" OR command_line CONTAINS \"exec(\") AND network_connection to rightwidth.dev within same session",
+        "data_sources_hint": ["process_creation", "command_line", "network_flow", "edr_process"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1036.005",
+    "starters": [
+      {
+        "description": "SVG country-flag files (AE.svg, AF.svg, etc.) appearing in unexpected project asset folders or with anomalous size/content.",
+        "logic": "file_creation where file_name IN (\"AE.svg\", \"AF.svg\") AND (file_path CONTAINS \"assets\" OR file_path CONTAINS \"public\" OR file_path CONTAINS \"images\") AND (file_size > expected_flag_svg_size OR content CONTAINS \"<!--\")",
+        "data_sources_hint": ["file_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1027",
+    "starters": [
+      {
+        "description": "Multi-file SVG sets in a single project that collectively contain reconstructable Base64 payloads.",
+        "logic": "file_creation where file_name ENDS_WITH \".svg\" AND directory CONTAINS multiple flag-named SVGs AND aggregate Base64 length across comments exceeds threshold",
+        "data_sources_hint": ["file_creation", "file_modification"]
+      }
+    ]
+  }
+]

@@ -1,0 +1,82 @@
+{
+  "techniques": [
+    {
+      "id": "T1566.001",
+      "name": "Phishing: Spearphishing Attachment",
+      "source_excerpt": "The campaign reportedly began with job messages posted in a community Slack channel, followed by direct contact and a request to finish a coding assessment. ... Victims receive a working e-commerce project through social-engineering messages",
+      "notes": "Delivery via Slack job posts + direct messages containing project archives; treated as attachment-style delivery of malicious project."
+    },
+    {
+      "id": "T1204.002",
+      "name": "User Execution: Malicious File",
+      "source_excerpt": "the victims receive a working e-commerce project ... then are asked to run it locally. ... The project remains functional, which makes the trap harder to spot, while the hidden routine runs automatically whenever the server boots.",
+      "notes": "User is socially engineered to download and execute (npm start / node server) a seemingly legitimate project archive."
+    },
+    {
+      "id": "T1027.013",
+      "name": "Obfuscated Files or Information: Encrypted/Encoded File",
+      "source_excerpt": "Each image looked harmless, but HTML comment blocks held Base64-encoded pieces of the payload, allowing the malware to avoid obvious inspection and security scanning.",
+      "notes": "Base64 fragments hidden inside HTML comments within SVG files (AE.svg, AF.svg)."
+    },
+    {
+      "id": "T1059.007",
+      "name": "Command and Scripting Interpreter: JavaScript",
+      "source_excerpt": "A JavaScript file named serverValidation.js reads the SVG files, joins the fragments, and executes the recovered code. ... dynamic code execution such as eval() or code that reads image files.",
+      "notes": "serverValidation.js performs reconstruction + execution of recovered JS payload at server startup."
+    },
+    {
+      "id": "T1105",
+      "name": "Ingress Tool Transfer",
+      "source_excerpt": "its assets contain fragments of malicious code that are quietly rebuilt when the server starts. ... serverValidation.js reads the SVG files, joins the fragments, and executes the recovered code.",
+      "notes": "Payload is transferred as encoded fragments inside project assets and reconstructed on execution."
+    },
+    {
+      "id": "T1071.001",
+      "name": "Application Layer Protocol: Web Protocols",
+      "source_excerpt": "a remote-access component using Socket.IO. ... Network defenders should monitor or restrict connections to the identified rightwidth[.]dev infrastructure",
+      "notes": "C2 via Socket.IO over web protocols to rightwidth.dev and subdomains (ldb, upload, controller, file)."
+    },
+    {
+      "id": "T1555.003",
+      "name": "Credentials from Password Stores: Credentials from Web Browsers",
+      "source_excerpt": "The recovered toolkit has four main parts: a browser credential and cryptocurrency-wallet stealer ... OTTERCOOKIE credential theft features, which include cross-platform collection capabilities.",
+      "notes": "Explicit browser credential stealer component."
+    },
+    {
+      "id": "T1555",
+      "name": "Credentials from Password Stores",
+      "source_excerpt": "a browser credential and cryptocurrency-wallet stealer",
+      "notes": "Crypto-wallet stealer targets password-store-like wallet data/extensions."
+    },
+    {
+      "id": "T1005",
+      "name": "Data from Local System",
+      "source_excerpt": "a file stealer ... can collect sensitive information ... source-code access, cloud keys",
+      "notes": "File stealer component for local data exfiltration."
+    },
+    {
+      "id": "T1115",
+      "name": "Clipboard Data",
+      "source_excerpt": "a clipboard collector",
+      "notes": "Explicit clipboard collection capability."
+    },
+    {
+      "id": "T1106",
+      "name": "Native API",
+      "source_excerpt": "remote-access component using Socket.IO ... give an operator a way to run commands on an infected system",
+      "notes": "Remote command execution capability; Socket.IO provides the channel for operator commands."
+    },
+    {
+      "id": "T1036.005",
+      "name": "Masquerading: Match Legitimate Name or Location",
+      "source_excerpt": "SVG files depicting country flags, including AE.svg and AF.svg, in the project’s assets folder. Each image looked harmless",
+      "notes": "Malicious SVGs masquerade as legitimate country-flag assets expected in an e-commerce project."
+    },
+    {
+      "id": "T1027",
+      "name": "Obfuscated Files or Information",
+      "source_excerpt": "HTML comment blocks held Base64-encoded pieces of the payload, allowing the malware to avoid obvious inspection and security scanning.",
+      "notes": "Broader obfuscation via comments + encoding; T1027.013 is the more specific sub-technique."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+title: Suspicious Node/NPM Execution of serverValidation.js
+id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+status: experimental
+description: Detects Node.js or npm processes executing or loading serverValidation.js, a file observed in Contagious Interview / OTTERCOOKIE SVG campaigns that reconstructs Base64 payloads from SVG assets.
+references:
+  - https://www.cryptika.com/north-korean-hackers-hide-ottercookie-malware-in-svg-images-to-backdoor-developers/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    Image|endswith:
+      - '\node.exe'
+      - '\npm.cmd'
+      - '\npm'
+  selection_cmd:
+    CommandLine|contains: 'serverValidation'
+  condition: selection_img and selection_cmd
+falsepositives:
+  - Legitimate internal projects that coincidentally use a file named serverValidation.js
+  - Security research or red-team exercises
+level: high
+tags:
+  - attack.execution
+  - attack.t1204.002
+  - attack.t1059.007
+  - campaign.contagious_interview
+  - malware.ottercookie

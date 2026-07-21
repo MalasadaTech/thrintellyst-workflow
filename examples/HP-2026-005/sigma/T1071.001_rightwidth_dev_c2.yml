@@ -1,0 +1,53 @@
+title: Network Connection to rightwidth.dev C2 Infrastructure
+id: d4e5f6a7-b8c9-0123-defa-234567890123
+status: experimental
+description: Detects DNS queries or network connections to rightwidth.dev and known Contagious Interview / OTTERCOOKIE C2 subdomains.
+references:
+  - https://www.cryptika.com/north-korean-hackers-hide-ottercookie-malware-in-svg-images-to-backdoor-developers/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: dns
+  product: windows
+detection:
+  selection:
+    query|endswith:
+      - 'rightwidth.dev'
+    query|contains:
+      - 'ldb.rightwidth.dev'
+      - 'upload.rightwidth.dev'
+      - 'controller.rightwidth.dev'
+      - 'file.rightwidth.dev'
+  condition: selection
+falsepositives:
+  - None expected (infrastructure is campaign-specific)
+level: high
+tags:
+  - attack.command_and_control
+  - attack.t1071.001
+  - campaign.contagious_interview
+  - malware.ottercookie
+---
+title: Network Connection to rightwidth.dev C2 Infrastructure (Network)
+id: d4e5f6a7-b8c9-0123-defa-234567890124
+status: experimental
+description: Detects outbound network connections to rightwidth.dev C2 infrastructure (Socket.IO / web protocols).
+references:
+  - https://www.cryptika.com/north-korean-hackers-hide-ottercookie-malware-in-svg-images-to-backdoor-developers/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: network_connection
+  product: windows
+detection:
+  selection:
+    DestinationHostname|endswith: 'rightwidth.dev'
+  condition: selection
+falsepositives:
+  - None expected
+level: high
+tags:
+  - attack.command_and_control
+  - attack.t1071.001
+  - campaign.contagious_interview
+  - malware.ottercookie

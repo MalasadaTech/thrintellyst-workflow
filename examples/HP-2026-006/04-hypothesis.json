@@ -1,0 +1,4 @@
+{
+  "hypothesis": "If HOLLOWGRAPH / Cavern activity is present, we should observe application-identity Microsoft Graph API calls that create or query calendar events dated 2050-05-13 containing File{n}.txt attachments, presence or modification of logAzure.txt holding Entra ID credentials and RSA keys, and/or bursts of IPv6 AAAA queries to cloudlanecdn.com with high-entropy subdomains used for credential refresh.",
+  "style": "hunt"
+}

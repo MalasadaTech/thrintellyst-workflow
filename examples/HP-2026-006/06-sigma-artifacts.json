@@ -1,0 +1,58 @@
+[
+  {
+    "technique_id": "T1071.001",
+    "title": "Suspicious Microsoft Graph Calendar API Activity with Future Dates",
+    "path": "sigma/T1071.001_graph_calendar_2050.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1102.002",
+    "title": "Calendar Event Creation Dated 2050-05-13 with File Attachments",
+    "path": "sigma/T1102.002_m365_calendar_deaddrop.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1071.004",
+    "title": "DNS Tunneling via AAAA Queries to cloudlanecdn.com",
+    "path": "sigma/T1071.004_cloudlanecdn_aaaa_tunnel.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1552.001",
+    "title": "Creation of logAzure.txt Configuration File",
+    "path": "sigma/T1552.001_logazure_txt.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1567.002",
+    "title": "Graph API Attachment Upload of File{n}.txt to Calendar Events",
+    "path": "sigma/T1567.002_graph_file_attachment_exfil.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1550.001",
+    "title": "Client-Credentials OAuth2 Token Acquisition Followed by Calendar Access",
+    "path": "sigma/T1550.001_client_credentials_graph_calendar.yml",
+    "level": "medium",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1036.005",
+    "title": "Suspicious logAzure.txt Outside Expected Paths",
+    "path": "sigma/T1036.005_logazure_masquerade.yml",
+    "level": "medium",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1588.001",
+    "title": "HOLLOWGRAPH Known Sample Hashes",
+    "path": "sigma/T1588.001_hollowgraph_hashes.yml",
+    "level": "critical",
+    "status": "candidate"
+  }
+]

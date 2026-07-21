@@ -1,0 +1,147 @@
+[
+  {
+    "technique_id": "T1071.001",
+    "starters": [
+      {
+        "description": "Application-identity Graph API calls targeting calendarView or events endpoints with 2050-05-13 date filters or subjects containing Event ID / Boss.",
+        "logic": "microsoft_graph_activity_logs OR m365_unified_audit_log where (Operation CONTAINS \"Calendar\" OR Operation CONTAINS \"Event\") AND (RequestUri CONTAINS \"calendarView\" OR RequestUri CONTAINS \"/events\") AND (RequestUri CONTAINS \"2050-05-13\" OR Subject CONTAINS \"Event ID:\" OR Subject CONTAINS \"Boss\") AND AppId IS NOT NULL AND UserId IS NULL",
+        "data_sources_hint": ["microsoft_graph_activity_logs", "m365_unified_audit_log", "azure_ad_signin_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1102.002",
+    "starters": [
+      {
+        "description": "Creation of calendar events dated exactly 2050-05-13 with File{n}.txt attachments.",
+        "logic": "m365_unified_audit_log where Operation == \"Create\" AND ObjectId CONTAINS \"events\" AND (StartDateTime CONTAINS \"2050-05-13\" OR EndDateTime CONTAINS \"2050-05-13\") AND AttachmentName MATCHES \"File[0-9]+\\.txt\"",
+        "data_sources_hint": ["m365_unified_audit_log", "microsoft_graph_activity_logs"]
+      },
+      {
+        "description": "Subject rename of calendar events to Boss…ID… pattern after attachment upload.",
+        "logic": "m365_unified_audit_log where Operation == \"Update\" AND ObjectId CONTAINS \"events\" AND Subject MATCHES \"Boss.*ID.*\"",
+        "data_sources_hint": ["m365_unified_audit_log"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1567.002",
+    "starters": [
+      {
+        "description": "Upload of application/octet-stream attachments named File{n}.txt to calendar events via Graph API.",
+        "logic": "microsoft_graph_activity_logs where RequestUri CONTAINS \"/attachments\" AND RequestMethod == \"POST\" AND (RequestBody CONTAINS \"File\" AND RequestBody CONTAINS \".txt\" AND RequestBody CONTAINS \"application/octet-stream\")",
+        "data_sources_hint": ["microsoft_graph_activity_logs", "m365_unified_audit_log"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1071.004",
+    "starters": [
+      {
+        "description": "IPv6 AAAA queries to cloudlanecdn.com with .p. or .q. subdomain patterns indicative of DNS tunneling.",
+        "logic": "dns where query_name ENDS_WITH \"cloudlanecdn.com\" AND (query_name CONTAINS \".p.cloudlanecdn.com\" OR query_name CONTAINS \".q.cloudlanecdn.com\") AND query_type == \"AAAA\"",
+        "data_sources_hint": ["dns", "network_flow"]
+      },
+      {
+        "description": "High volume or high-entropy subdomains under cloudlanecdn.com.",
+        "logic": "dns where query_name ENDS_WITH \"cloudlanecdn.com\" AND length(query_name) > 40 GROUP BY src_ip HAVING count() > 10 within 5m",
+        "data_sources_hint": ["dns"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1552.001",
+    "starters": [
+      {
+        "description": "Creation or modification of logAzure.txt on endpoints.",
+        "logic": "file_creation OR file_modification where file_name == \"logAzure.txt\"",
+        "data_sources_hint": ["file_creation", "edr_process"]
+      },
+      {
+        "description": "Processes writing strings consistent with Entra client secrets or RSA keys into logAzure.txt.",
+        "logic": "file_creation where file_name == \"logAzure.txt\" AND (content CONTAINS \"clientSecret\" OR content CONTAINS \"BEGIN RSA\" OR content CONTAINS \"tenantId\")",
+        "data_sources_hint": ["file_creation", "edr_process"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1550.001",
+    "starters": [
+      {
+        "description": "Client-credentials OAuth2 token requests for Microsoft Graph followed by calendar operations from the same application identity.",
+        "logic": "azure_ad_signin_logs where AppDisplayName CONTAINS \"Graph\" OR ResourceDisplayName CONTAINS \"Microsoft Graph\" AND AuthenticationProtocol == \"OAuth2\" AND GrantType == \"client_credentials\" AND subsequent m365_unified_audit_log calendar activity by same AppId",
+        "data_sources_hint": ["azure_ad_signin_logs", "azure_ad_audit_logs", "m365_unified_audit_log"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1027",
+    "starters": [
+      {
+        "description": "Calendar attachments with high-entropy / non-text content named File{n}.txt.",
+        "logic": "m365_unified_audit_log OR microsoft_graph_activity_logs where AttachmentName MATCHES \"File[0-9]+\\.txt\" AND ContentType == \"application/octet-stream\"",
+        "data_sources_hint": ["m365_unified_audit_log", "microsoft_graph_activity_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1041",
+    "starters": [
+      {
+        "description": "Sequence of calendar event creation + multiple File{n}.txt attachment uploads + subject rename within a short window by application identity.",
+        "logic": "m365_unified_audit_log where (Operation IN (\"Create\", \"Update\") AND ObjectId CONTAINS \"events\") AND AttachmentCount > 0 AND AppId IS NOT NULL | sequence by AppId, Mailbox within 10m",
+        "data_sources_hint": ["m365_unified_audit_log", "microsoft_graph_activity_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1129",
+    "starters": [
+      {
+        "description": "Loading of modules or DLLs whose names appear derived from command strings ending in CLD, or processes invoking NativeAOT binaries with Cavern-style command lines.",
+        "logic": "module_load OR process_creation where (ImageLoaded ENDS_WITH \"CLD.dll\" OR CommandLine CONTAINS \"_;;_\" OR CommandLine CONTAINS \"_,_\") AND process_name NOT IN known_good_list",
+        "data_sources_hint": ["module_load", "process_creation", "command_line", "edr_process"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1036.005",
+    "starters": [
+      {
+        "description": "File creation of logAzure.txt outside of expected Azure logging paths.",
+        "logic": "file_creation where file_name == \"logAzure.txt\" AND NOT file_path CONTAINS \"Azure\" AND NOT file_path CONTAINS \"LogFiles\"",
+        "data_sources_hint": ["file_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1078.004",
+    "starters": [
+      {
+        "description": "Sign-ins or Graph activity from application identities associated with compromised or newly created client secrets, especially those accessing calendar resources.",
+        "logic": "azure_ad_signin_logs OR azure_ad_audit_logs where (ActivityDisplayName CONTAINS \"Add service principal credentials\" OR ActivityDisplayName CONTAINS \"Update application\") OR (AppId used for calendar Graph calls and RiskLevel > none)",
+        "data_sources_hint": ["azure_ad_signin_logs", "azure_ad_audit_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1059.003",
+    "starters": [
+      {
+        "description": "Process command lines containing the Cavern/HOLLOWGRAPH separator pattern _;;_ or _,_ .",
+        "logic": "process_creation where command_line CONTAINS \"_;;_\" OR command_line CONTAINS \"_,_\"",
+        "data_sources_hint": ["process_creation", "command_line"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1588.001",
+    "starters": [
+      {
+        "description": "Presence of known HOLLOWGRAPH sample hashes on disk or in memory.",
+        "logic": "file_hash OR process_hash where hash_sha256 IN (\"75e51774b8f79e5f256eaae639635f911b3e744d4774fd6068dd980255621509\", \"f3f3006f8304788251b153d53b305322b8acab0c66ec816b8d9f101bcc851da3\", \"b3d0f6e4e3be395fd7cf9e8101c89963d77216578cbb117a6ac9bc3564485eff\")",
+        "data_sources_hint": ["file_hash", "edr_process"]
+      }
+    ]
+  }
+]

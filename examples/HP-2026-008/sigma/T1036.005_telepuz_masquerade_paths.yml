@@ -1,0 +1,31 @@
+title: DLL Creation in TELEPUZ Masquerade Paths
+id: telepuz-1036-005-001
+status: experimental
+description: Detects creation of DLLs in folder/name patterns used by TELEPUZ for installation and persistence.
+references:
+  - https://www.elastic.co/security-labs/telepuz-maas-malware-clickfix
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection_path:
+    TargetFilename|contains:
+      - '\XeroxPrint\'
+      - '\Jundrax\'
+      - '\QualcommRF\'
+      - '\DCFG\'
+      - '\MiravaDevices\'
+      - '\StateRepository\Host\Recovery\'
+      - '\D3DSCache\'
+  selection_ext:
+    TargetFilename|endswith: '.dll'
+  condition: selection_path and selection_ext
+falsepositives:
+  - Legitimate software installing under similar vendor-like folder names
+level: medium
+tags:
+  - attack.defense_evasion
+  - attack.t1036.005
+  - malware.telepuz

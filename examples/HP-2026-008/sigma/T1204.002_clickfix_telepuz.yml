@@ -1,0 +1,34 @@
+title: ClickFix PowerShell Download Cradle for TELEPUZ/VIDAR
+id: telepuz-1204-002-001
+status: experimental
+description: Detects the ClickFix-style PowerShell one-liner used to deliver VIDAR/TELEPUZ, including obfuscated domain construction and Zone.Identifier removal.
+references:
+  - https://www.elastic.co/security-labs/telepuz-maas-malware-clickfix
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\powershell.exe'
+    CommandLine|contains:
+      - '-ep bypass'
+      - 'DownloadFile'
+    CommandLine|contains|all:
+      - 'Zone.Identifier'
+  selection_domain:
+    CommandLine|contains:
+      - 'memshowblob'
+      - 'memsho'
+      - 'hurgadatour'
+  condition: selection and selection_domain
+falsepositives:
+  - Legitimate administrative scripts that remove Zone.Identifier (rare with these exact patterns)
+level: high
+tags:
+  - attack.execution
+  - attack.t1204.002
+  - attack.t1059.001
+  - malware.telepuz
+  - malware.vidar

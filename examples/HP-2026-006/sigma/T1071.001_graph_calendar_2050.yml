@@ -1,0 +1,34 @@
+title: Suspicious Microsoft Graph Calendar API Activity with Future Dates
+id: 1a2b3c4d-5e6f-7890-abcd-ef1234567890
+status: experimental
+description: Detects Microsoft Graph API activity involving calendarView or events endpoints that reference the far-future date 2050-05-13 or subjects containing "Event ID:" / "Boss", consistent with HOLLOWGRAPH calendar dead-drop C2.
+references:
+  - https://www.group-ib.com/blog/hollowgraph-microsoft-365/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  product: azure
+  service: activitylogs
+detection:
+  selection_uri:
+    RequestUri|contains:
+      - 'calendarView'
+      - '/events'
+  selection_date:
+    RequestUri|contains: '2050-05-13'
+  selection_subject:
+    # Subject or filter content (field names vary by log source)
+    Contents|contains:
+      - 'Event ID:'
+      - 'Boss'
+  condition: selection_uri and (selection_date or selection_subject)
+falsepositives:
+  - Legitimate calendar applications that schedule events far in the future (rare)
+  - Test or migration scripts using placeholder dates
+level: high
+tags:
+  - attack.command_and_control
+  - attack.t1071.001
+  - attack.t1102.002
+  - malware.hollowgraph
+  - framework.cavern

@@ -1,0 +1,9 @@
+{
+  "pass": true,
+  "gaps": [],
+  "warnings": [
+    "No public file hashes in the Talos blog body (only ClamAV/Snort coverage and GitHub IOC link); detections rely on behavioral, domain, mutex, and filename indicators.",
+    "Polygon eth_call and Telegram bot detections require HTTP body or URL inspection that may need proxy/SSL visibility.",
+    "RunspacePool and AES/PBKDF2 patterns in PowerShell are not unique to WLDR; correlate with mutex or C2 domains."
+  ]
+}

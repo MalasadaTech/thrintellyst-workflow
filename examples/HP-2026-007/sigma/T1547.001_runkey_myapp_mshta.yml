@@ -1,0 +1,24 @@
+title: HKCU Run Key MyApp Pointing to mshta.exe
+id: e5f6a7b8-1179-9203-efab-345678901234
+status: experimental
+description: Detects the specific Run key value "MyApp" used by the UAT-11795 HTA stage for persistence, pointing to mshta.exe.
+references:
+  - https://blog.talosintelligence.com/uat-11795-deploys-novel-starland-rat-and-bespoke-wldr-c2-implant-in-financially-motivated-campaign/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: registry_event
+  product: windows
+detection:
+  selection:
+    TargetObject|contains: '\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'
+    Details|contains: 'mshta'
+    TargetObject|endswith: '\\MyApp'
+  condition: selection
+falsepositives:
+  - Unlikely; "MyApp" is a generic name but combined with mshta is suspicious
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1547.001
+  - actor.uat-11795

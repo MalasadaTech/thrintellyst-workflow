@@ -1,0 +1,26 @@
+title: Execution of Known Trojanized Installer Names
+id: f6a7b8c9-1179-a314-fabc-456789012345
+status: experimental
+description: Detects execution of installer filenames observed in the UAT-11795 campaign (MobaXterm, WebEx, DBeaver, FACEIT variants).
+references:
+  - https://blog.talosintelligence.com/uat-11795-deploys-novel-starland-rat-and-bespoke-wldr-c2-implant-in-financially-motivated-campaign/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith:
+      - '\MobaXterm_v26.1.exe'
+      - '\WebEx_Client.exe'
+      - '\dbeaver-ce-windows-x86_64.exe'
+      - '\FaceitInstaller_x64.exe'
+  condition: selection
+falsepositives:
+  - Legitimate copies of these exact versioned installers (verify hash / reputation)
+level: medium
+tags:
+  - attack.execution
+  - attack.t1204.002
+  - actor.uat-11795

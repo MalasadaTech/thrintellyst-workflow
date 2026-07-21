@@ -1,0 +1,28 @@
+title: Sandbox Evasion Checks for Known Analysis Hostnames/Users
+id: b8c9d0e1-1179-c536-bcde-678901234567
+status: experimental
+description: Detects processes querying for known sandbox usernames or hostnames used by Starland RAT anti-analysis logic.
+references:
+  - https://blog.talosintelligence.com/uat-11795-deploys-novel-starland-rat-and-bespoke-wldr-c2-implant-in-financially-motivated-campaign/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+      - 'WDAGUtilityAccount'
+      - 'Cuckoo'
+      - 'Any.Run'
+      - 'Joe Sandbox'
+      - 'Hybrid Analysis'
+  condition: selection
+falsepositives:
+  - Security research tools, red-team frameworks, or administrators querying sandbox indicators
+level: low
+tags:
+  - attack.defense_evasion
+  - attack.t1497.001
+  - malware.starland
+  - actor.uat-11795

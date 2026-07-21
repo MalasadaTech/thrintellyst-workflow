@@ -1,0 +1,29 @@
+title: Network Connection to UAT-11795 C2 Domains
+id: c3d4e5f6-1179-7081-cdef-123456789012
+status: experimental
+description: Detects DNS or network connections to domains associated with UAT-11795 Starland RAT / WLDR C2 infrastructure.
+references:
+  - https://blog.talosintelligence.com/uat-11795-deploys-novel-starland-rat-and-bespoke-wldr-c2-implant-in-financially-motivated-campaign/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: dns
+detection:
+  selection:
+    query|endswith:
+      - 'eorthopaedics.com'
+      - 'sastoro.com'
+      - 'web-devtools.com'
+      - 'zynaris.io'
+      - 'windowscreenrepairnearme.com'
+      - 'aipythondevs.com'
+  condition: selection
+falsepositives:
+  - None expected for most of these domains; eorthopaedics.com may have residual legitimate traffic if hijacked
+level: high
+tags:
+  - attack.command_and_control
+  - attack.t1071.001
+  - malware.starland
+  - malware.wldr
+  - actor.uat-11795

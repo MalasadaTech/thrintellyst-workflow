@@ -1,0 +1,100 @@
+{
+  "techniques": [
+    {
+      "id": "T1204.002",
+      "name": "User Execution: Malicious File",
+      "source_excerpt": "The threat actor executed a multistage campaign that involves deploying a weaponized HTA downloader via Microsoft HTML Application Host (“mshta.exe”) ... likely utilizing a ClickFix technique. ... trojanized installer lures from software categories including MobaXterm, WebEx, Zoom, DBeaver, FACEIT.",
+      "notes": "ClickFix-style HTA + trojanized popular software installers."
+    },
+    {
+      "id": "T1059.007",
+      "name": "Command and Scripting Interpreter: JavaScript",
+      "source_excerpt": "weaponized HTA downloader via Microsoft HTML Application Host (“mshta.exe”) ... HTA file results in the downloading and execution of trojanized installers",
+      "notes": "HTA/VBScript stage."
+    },
+    {
+      "id": "T1059.006",
+      "name": "Command and Scripting Interpreter: Python",
+      "source_excerpt": "NSIS script associated with the trojanized installer is designed to execute the malicious byte-compiled Python code ... pythonw.exe with LICENSE.txt ... executes an embedded Python RAT, which we are calling Starland RAT, in the victim's machine memory.",
+      "notes": "Starland is a full-featured Python RAT executed via pythonw.exe LICENSE.txt."
+    },
+    {
+      "id": "T1059.001",
+      "name": "Command and Scripting Interpreter: PowerShell",
+      "source_excerpt": "PowerShell stager ... decrypt an embedded next-stage PowerShell loader ... WLDR agent is a bespoke PowerShell script ... Runspace execution engine",
+      "notes": "WLDR is entirely PowerShell-based (stager → loader → in-memory agent)."
+    },
+    {
+      "id": "T1547.001",
+      "name": "Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder",
+      "source_excerpt": "VBScript persists via HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run with \"MyApp\" value calling mshta.exe ... Creates a Startup folder LNK shortcut via WScript.Shell targeting pythonw.exe with LICENSE.txt argument.",
+      "notes": "Both Run key (HTA) and Startup LNK (Starland)."
+    },
+    {
+      "id": "T1053.005",
+      "name": "Scheduled Task/Job: Scheduled Task",
+      "source_excerpt": "Creates scheduled task via New-ScheduledTask with randomized name (PythonLauncher-{3 random characters}), trigger AtLogOn, RunLevel Highest",
+      "notes": "Starland persistence via randomized scheduled task."
+    },
+    {
+      "id": "T1071.001",
+      "name": "Application Layer Protocol: Web Protocols",
+      "source_excerpt": "C2 URLs incorporate a victim hardware identifier ... HTTP POST ... beacons every 50-60 seconds via GET ... Telegram bots ... Polygon smart contract via public JSON-RPC call",
+      "notes": "Primary HTTP C2 (HWID paths), Telegram, and Ethereum JSON-RPC fallback."
+    },
+    {
+      "id": "T1102.002",
+      "name": "Web Service: Bidirectional Communication",
+      "source_excerpt": "The actor controls two Telegram bots ... used for receiving the implant’s execution notification beacons ... private live Telegram channel called “stuk komanda”",
+      "notes": "Telegram used for beaconing and possibly C2-like messaging."
+    },
+    {
+      "id": "T1555.003",
+      "name": "Credentials from Password Stores: Credentials from Web Browsers",
+      "source_excerpt": "CastleStealer is a .NET stealer that targets credentials, cryptocurrency wallets, Telegram data, and other browser data ... Chromium/Firefox SQLite DBs, DPAPI/AES-GCM decryption",
+      "notes": "CastleStealer explicitly targets browser credential stores."
+    },
+    {
+      "id": "T1005",
+      "name": "Data from Local System",
+      "source_excerpt": "stealing browser data and cryptocurrency wallets ... Enumerates over 40 cryptocurrency wallets on desktop and browser extensions ... consolidates data into JSON",
+      "notes": "Starland + CastleStealer collect local files, wallets, screenshots."
+    },
+    {
+      "id": "T1620",
+      "name": "Reflective Code Loading",
+      "source_excerpt": "executes an embedded Python RAT ... in the victim's machine memory ... shellcode for 64-bit and 32-bit ... APC/process injection ... PowerShell agent in the victim's machine memory",
+      "notes": "In-memory execution of Starland, shellcode, and WLDR agent."
+    },
+    {
+      "id": "T1027",
+      "name": "Obfuscated Files or Information",
+      "source_excerpt": "XOR decrypts (key 198/0xC6) embedded Starland RAT ... XOR encrypts with key \"helo1\" ... AES-256-CBC with HMAC-SHA256 ... heavily obfuscated PowerShell",
+      "notes": "Multiple layers of XOR and AES encryption/obfuscation."
+    },
+    {
+      "id": "T1573.001",
+      "name": "Encrypted Channel: Symmetric Cryptography",
+      "source_excerpt": "WLDR agent employs capabilities including encrypted HTTP beaconing ... AES-256-CBC with HMAC-SHA256, session keys via PBKDF2-SHA256, 5000 iterations",
+      "notes": "WLDR C2 uses strong symmetric encryption for beacons and tasks."
+    },
+    {
+      "id": "T1055",
+      "name": "Process Injection",
+      "source_excerpt": "executes shellcode via APC/process injection ... VirtualAllocEx, WriteProcessMemory, CreateRemoteThread, QueueUserAPC",
+      "notes": "Starland uses classic injection APIs for shellcode payloads."
+    },
+    {
+      "id": "T1036.005",
+      "name": "Masquerading: Match Legitimate Name or Location",
+      "source_excerpt": "LICENSE.txt (disguised compiled Python loader) ... trojanized installer lures ... pythonw.exe with LICENSE.txt argument",
+      "notes": "Python loader disguised as LICENSE.txt; installers mimic legitimate software."
+    },
+    {
+      "id": "T1497.001",
+      "name": "Virtualization/Sandbox Evasion: System Checks",
+      "source_excerpt": "Compares logged-on username against hardcoded list (e.g., WDAGUtilityAccount); checks computer name against sandbox hostnames (e.g., Cuckoo, Any.Run, Joe Sandbox, Hybrid Analysis)",
+      "notes": "Explicit anti-sandbox checks in Starland."
+    }
+  ]
+}

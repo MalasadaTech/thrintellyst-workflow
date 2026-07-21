@@ -1,0 +1,29 @@
+title: PowerShell WLDR Agent Mutex or RunspacePool Patterns
+id: d4e5f6a7-1179-8192-defa-234567890123
+status: experimental
+description: Detects the WLDR agent mutex or PowerShell code patterns associated with RunspacePool task execution and AES/PBKDF2 beaconing.
+references:
+  - https://blog.talosintelligence.com/uat-11795-deploys-novel-starland-rat-and-bespoke-wldr-c2-implant-in-financially-motivated-campaign/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_mutex:
+    CommandLine|contains: 'f2j398fj239d8j23dkkskskkkkkkkkk'
+  selection_runspace:
+    CommandLine|contains:
+      - 'RunspacePool'
+      - 'odg5t8mvssvh'
+  selection_ps:
+    Image|endswith: '\powershell.exe'
+  condition: selection_ps and (selection_mutex or selection_runspace)
+falsepositives:
+  - Legitimate PowerShell scripts that create RunspacePools (common in advanced automation); correlate with network or mutex
+level: high
+tags:
+  - attack.execution
+  - attack.t1059.001
+  - malware.wldr
+  - actor.uat-11795

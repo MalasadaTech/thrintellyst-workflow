@@ -1,0 +1,9 @@
+{
+  "pass": true,
+  "gaps": [],
+  "warnings": [
+    "Full domain list (959) and TDS pages not published; rely on fingerprint string, RMM behaviors, and known staging domains.",
+    "macOS PKG details limited in public extraction; Windows path detections are stronger.",
+    "Legitimate RMM use creates baseline noise; inventory and parent-process scoping required."
+  ]
+}

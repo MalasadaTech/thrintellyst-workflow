@@ -1,0 +1,31 @@
+title: Execution of SeasonalInvite Named Payloads
+id: seasonal-1204-002
+status: experimental
+description: Detects execution of filenames commonly used by the SeasonalInvite eCard phishing campaign.
+references:
+  - https://www.forescout.com/blog/seasonalinvite-new-phishing-campaign-abuses-ecards-and-rmm/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith:
+      - '\New-year-Invite2026.exe'
+      - '\Valentine_IV.exe'
+      - '\Rsvp Invitation.bat'
+      - '\Vip_Access_2026.vbs'
+      - '\adobeeinstaller.msi'
+    CommandLine|contains:
+      - 'Invite2026'
+      - 'Rsvp Invitation'
+      - 'adobeeinstaller'
+  condition: selection
+falsepositives:
+  - Legitimate seasonal or Adobe software with identical names (verify hash)
+level: medium
+tags:
+  - attack.execution
+  - attack.t1204.002
+  - campaign.seasonalinvite

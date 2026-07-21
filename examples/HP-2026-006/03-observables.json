@@ -1,0 +1,97 @@
+{
+  "behavioral_observables": [
+    {
+      "technique_id": "T1071.001",
+      "observable": "Outbound HTTPS requests to Microsoft Graph API endpoints (/users/{mailbox}/calendarView, /events, /attachments, PATCH /events/{id}) performed by a non-interactive application identity (client-credentials OAuth2) rather than a user session, especially when querying or creating events dated 2050-05-13.",
+      "source_context": "It uses the Microsoft Graph API through a compromised Microsoft 365 account ... GET /users/{mailbox}/calendarView?startDateTime=2050-05-13T22:00:00 ... POST /users/{mailbox}/calendar/events ... POST .../attachments ... PATCH ..."
+    },
+    {
+      "technique_id": "T1102.002",
+      "observable": "Creation or retrieval of calendar events dated exactly 2050-05-13 22:00–23:00 UTC with subjects matching “Event ID: <taskID>” (inbound tasking) or “Boss{..}ID{..}” (outbound), often carrying File{n}.txt attachments of content-type application/octet-stream.",
+      "source_context": "It treats the compromised mailbox’s calendar as a two-way dead-drop ... Events are dated to 13 May 2050 to avoid detection. ... subjects matching Event ID: <taskID> or Boss{..}ID{..} with File{n}.txt attachments."
+    },
+    {
+      "technique_id": "T1567.002",
+      "observable": "Upload of one or more File{n}.txt attachments (application/octet-stream, base64 contentBytes) to a newly created calendar event, followed by a subject rename to a Boss…ID… pattern; attachments contain hybrid RSA+AES encrypted chunks.",
+      "source_context": "uploads encrypted chunks as File{n}.txt ... contentType: application/octet-stream ... PATCH ... rename subject to \"Boss{..}ID{..}\""
+    },
+    {
+      "technique_id": "T1071.004",
+      "observable": "Frequent IPv6 AAAA DNS queries to cloudlanecdn.com with subdomain patterns {random}.{7charTaskID}.{fieldIndex}.p.cloudlanecdn.com (length) or {random}.{7charTaskID}.{fieldIndex}.{byteOffset}.q.cloudlanecdn.com (data); responses encode 14-byte payload chunks used to refresh Entra credentials.",
+      "source_context": "DNS tunneling via IPv6 AAAA records against “cloudlanecdn[.]com” ... Length: {random}.{7charTaskID}.{fieldIndex}.p.cloudlanecdn[.]com ... Data: {random}.{7charTaskID}.{fieldIndex}.{byteOffset}.q.cloudlanecdn[.]com"
+    },
+    {
+      "technique_id": "T1552.001",
+      "observable": "On-disk presence or creation of logAzure.txt containing Microsoft Entra ID tenantId, clientId, clientSecret, mailbox address, C2 domain, and RSA key material; file is written by the implant at startup and updated after DNS tunneling.",
+      "source_context": "Hardcoded embedded config written to logAzure.txt on execution. Includes Entra ID details, mailbox, C2 domain, RSA keys. ... updated to logAzure.txt."
+    },
+    {
+      "technique_id": "T1550.001",
+      "observable": "Acquisition and use of Microsoft Graph application access tokens via client-credentials OAuth2 flow using credentials stored in logAzure.txt; subsequent Graph calls originate from application (not user) identity.",
+      "source_context": "Microsoft Graph API access via compromised Entra ID credentials (client-credentials OAuth2). ... refresh Microsoft Entra ID (Azure AD) credentials"
+    },
+    {
+      "technique_id": "T1027",
+      "observable": "Calendar event attachments named File{n}.txt that contain ciphertext produced by RSA-OAEP-SHA256 (wrapping an AES-256-GCM key) + AES-256-GCM payload encryption; separate key pairs for inbound vs outbound directions.",
+      "source_context": "Graph payloads are secured with hybrid RSA + AES encryption using separate key pairs for tasking and exfiltration. ... RSA-OAEP wraps AES-256-GCM key."
+    },
+    {
+      "technique_id": "T1041",
+      "observable": "Exfiltration of collected data occurs over the same Graph calendar dead-drop channel used for tasking (encrypted File{n}.txt attachments on 2050-dated events).",
+      "source_context": "the implant exfiltrates stolen files by creating events with encrypted data attached"
+    },
+    {
+      "technique_id": "T1129",
+      "observable": "Loading of Cavern-style modular plugins where the command name is treated as a DLL name concatenated with “CLD”; self-commands such as “003_;;__,_” toggle debug logging.",
+      "source_context": "plugin loading (command as DLL name concatenated with CLD), self-commands like \"003_;;__,_\" (toggle debug logging). ... matches command format <command>_;;_<arg0>_,_<arg1>_,_<arg2>"
+    },
+    {
+      "technique_id": "T1036.005",
+      "observable": "Configuration written to a file named logAzure.txt (masquerading as a benign log file) rather than an obvious config or credentials file.",
+      "source_context": "configuration file, disguised as a log file ... logAzure.txt"
+    },
+    {
+      "technique_id": "T1078.004",
+      "observable": "Use of already-compromised Microsoft 365 / Entra ID application credentials (client ID + secret) belonging to an Israeli organization mailbox to authenticate Graph API calls.",
+      "source_context": "through a compromised Microsoft 365 account observed in Israel ... compromised mailbox [Removed]@[Removed][.]co[.]il"
+    },
+    {
+      "technique_id": "T1059.003",
+      "observable": "Execution of a .NET NativeAOT-compiled DLL that parses a single wide-string command of the form <command>_;;_<arg0>_,_<arg1>_,_<arg2> and derives a 7-character task ID for C2 labeling.",
+      "source_context": "HOLLOWGRAPH is a .NET NativeAOT-compiled DLL ... Loader supplies string: <command>_;;_<arg0>_,_<arg1>_,_<arg2>. 7-character task ID derived for labeling C2 exchanges."
+    }
+  ],
+  "data_sources": [
+    "azure_ad_signin_logs",
+    "azure_ad_audit_logs",
+    "m365_unified_audit_log",
+    "microsoft_graph_activity_logs",
+    "dns",
+    "network_flow",
+    "file_creation",
+    "process_creation",
+    "command_line",
+    "module_load",
+    "edr_process",
+    "cloud_app_events"
+  ],
+  "asset_classes": [
+    "microsoft_365_tenants",
+    "entra_id_identity",
+    "cloud_identity_and_keys",
+    "developer_or_service_accounts",
+    "windows_endpoints",
+    "dns_infrastructure"
+  ],
+  "affected_products": [
+    "Microsoft 365",
+    "Microsoft Entra ID (Azure AD)",
+    "Microsoft Graph API"
+  ],
+  "adversary_context": "HOLLOWGRAPH is a specialized module of the Cavern modular backdoor framework, observed in targeted espionage against Israeli entities (12 victims, ~3 active). Primary C2 is fully blended into legitimate Microsoft 365 Graph traffic via calendar dead-drops dated far in the future; secondary DNS tunneling (IPv6 AAAA) is used only for credential refresh. High operational security: selective interaction, hybrid crypto with direction-specific keys, and no direct attacker-controlled web servers for payload delivery. Low-confidence overlap with Lyceum (OilRig) modular .NET tradecraft.",
+  "extrapolation_flags": [
+    "Exact initial access vector not described; assumed prior compromise of Entra ID application credentials.",
+    "Client ID / Tenant ID / Client Secret / mailbox values are redacted in the public report; only domain and file artifacts are fully observable.",
+    "NativeAOT compilation implies limited traditional .NET reflection indicators; detections should focus on Graph API patterns and logAzure.txt rather than managed-code artifacts alone."
+  ]
+}

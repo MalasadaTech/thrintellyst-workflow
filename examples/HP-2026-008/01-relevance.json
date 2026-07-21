@@ -1,0 +1,20 @@
+{
+  "produce_package": true,
+  "primary_audience": "both",
+  "rationale": "TELEPUZ is a full-featured modular MaaS delivered via highly actionable ClickFix + VIDAR chains. Behaviors include PowerShell download cradles, VIDAR secondary payload delivery, rundll32 execution of disguised DLLs, service persistence (CipherAllocator), WebSocket C2, module downloads (stealer/keylogger/webinject), indirect syscalls, and multi-source C2 fallback. Broadly applicable to any Windows endpoint environment; no narrow product/CVE scoping.",
+  "key_ttps_present": [
+    "T1204.002 User Execution: Malicious File (ClickFix)",
+    "T1059.001 PowerShell",
+    "T1105 Ingress Tool Transfer (VIDAR → TELEPUZ)",
+    "T1218.011 Rundll32",
+    "T1543.003 Windows Service",
+    "T1071.001 Web Protocols (WebSocket)",
+    "T1555.003 Credentials from Web Browsers",
+    "T1056.001 Input Capture: Keylogging",
+    "T1620 Reflective / in-memory module loading",
+    "T1027 Obfuscated Files or Information",
+    "T1497.001 Virtualization/Sandbox Evasion"
+  ],
+  "product_scoped": false,
+  "matching_products": []
+}

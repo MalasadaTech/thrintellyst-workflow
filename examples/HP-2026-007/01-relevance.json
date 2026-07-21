@@ -1,0 +1,22 @@
+{
+  "produce_package": true,
+  "primary_audience": "both",
+  "rationale": "UAT-11795 campaign delivers highly actionable, multi-stage Windows endpoint behaviors: ClickFix/HTA initial access, trojanized popular installers (MobaXterm, WebEx, Zoom, DBeaver, FACEIT), novel Python Starland RAT with in-memory execution + Polygon fallback C2, PowerShell WLDR memory implant with AES encrypted beaconing and Runspace task engine, plus CastleStealer/Remcos secondary payloads. Behaviors map to common enterprise asset classes (Windows workstations, browsers, crypto wallets, developer/IT tools). Broadly applicable; no narrow CVE/product version limit.",
+  "key_ttps_present": [
+    "T1204.002 User Execution: Malicious File (trojanized installers + ClickFix HTA)",
+    "T1059.001 PowerShell (WLDR stager/agent)",
+    "T1059.006 Python (Starland RAT)",
+    "T1059.007 JavaScript / mshta (HTA)",
+    "T1547.001 Registry Run Keys / Startup Folder",
+    "T1053.005 Scheduled Task",
+    "T1071.001 Web Protocols (HTTP C2 + Telegram)",
+    "T1102.001 / Telegram bots",
+    "T1555.003 Credentials from Web Browsers",
+    "T1005 Data from Local System (crypto wallets)",
+    "T1620 Reflective / in-memory loading",
+    "T1027 Obfuscated / encrypted payloads",
+    "T1573.001 Encrypted Channel (AES for WLDR)"
+  ],
+  "product_scoped": false,
+  "matching_products": []
+}

@@ -1,0 +1,21 @@
+title: WebSocket C2 to /cdn/health?sid= (TELEPUZ)
+id: telepuz-1071-001-001
+status: experimental
+description: Detects WebSocket or HTTP connections to the TELEPUZ C2 path pattern /cdn/health?sid=.
+references:
+  - https://www.elastic.co/security-labs/telepuz-maas-malware-clickfix
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: proxy
+detection:
+  selection:
+    c-uri|contains: '/cdn/health?sid='
+  condition: selection
+falsepositives:
+  - Legitimate applications using identical health-check path (unlikely)
+level: high
+tags:
+  - attack.command_and_control
+  - attack.t1071.001
+  - malware.telepuz

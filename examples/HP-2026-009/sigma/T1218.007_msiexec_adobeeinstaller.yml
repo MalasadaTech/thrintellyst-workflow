@@ -1,0 +1,25 @@
+title: Msiexec Silent Install of Adobe-Masquerading MSI
+id: seasonal-1218-007
+status: experimental
+description: Detects silent msiexec installation of MSI files named like Adobe installers, a pattern used by SeasonalInvite for LogMeIn Resolve.
+references:
+  - https://www.forescout.com/blog/seasonalinvite-new-phishing-campaign-abuses-ecards-and-rmm/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\msiexec.exe'
+    CommandLine|contains|all:
+      - '/qn'
+      - 'adobeeinstaller'
+  condition: selection
+falsepositives:
+  - Legitimate Adobe silent installs (rare with exact name)
+level: medium
+tags:
+  - attack.defense_evasion
+  - attack.t1218.007
+  - campaign.seasonalinvite

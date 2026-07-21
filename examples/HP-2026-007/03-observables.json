@@ -1,0 +1,115 @@
+{
+  "behavioral_observables": [
+    {
+      "technique_id": "T1204.002",
+      "observable": "User execution of trojanized installers (MobaXterm_v26.1.exe, WebEx_Client.exe, Zoom installer, dbeaver-ce-windows-x86_64.exe, FaceitInstaller_x64.exe) or ClickFix-style commands that launch mshta.exe against a remotely hosted weaponized HTA.",
+      "source_context": "deploying a weaponized HTA downloader via mshta.exe ... likely utilizing a ClickFix technique. ... trojanized installer lures from software categories including MobaXterm, WebEx, Zoom, DBeaver, FACEIT."
+    },
+    {
+      "technique_id": "T1059.007",
+      "observable": "mshta.exe execution of a remote or local HTA that drops a batch file and ultimately launches a trojanized installer; VBScript inside HTA writes persistence to HKCU Run key “MyApp”.",
+      "source_context": "weaponized HTA downloader via Microsoft HTML Application Host (“mshta.exe”) ... VBScript persists via HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run with \"MyApp\" value calling mshta.exe"
+    },
+    {
+      "technique_id": "T1059.006",
+      "observable": "pythonw.exe launched with argument LICENSE.txt (or similar) from within an NSIS installer; the LICENSE.txt is an obfuscated byte-compiled Python loader that XOR-decrypts and executes Starland RAT in memory.",
+      "source_context": "NSIS script ... execute the malicious byte-compiled Python code encapsulated within the installer file ... pythonw.exe with LICENSE.txt ... XOR decrypts (key 198/0xC6) embedded Starland RAT"
+    },
+    {
+      "technique_id": "T1059.001",
+      "observable": "Heavily obfuscated PowerShell stager that decrypts a second-stage loader, which in turn downloads and executes the WLDR agent in memory; agent uses RunspacePool (up to 10 threads) for concurrent task execution and AES-256-CBC encrypted beaconing.",
+      "source_context": "PowerShell stager is heavily obfuscated and is designed to decrypt an embedded next-stage PowerShell loader ... WLDR agent ... encrypted HTTP beaconing ... Runspace execution engine"
+    },
+    {
+      "technique_id": "T1547.001",
+      "observable": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run value “MyApp” pointing to mshta.exe + HTA path; and/or Startup folder .lnk files targeting pythonw.exe with LICENSE.txt argument.",
+      "source_context": "VBScript persists via HKCU\\...\\Run with \"MyApp\" ... Creates a Startup folder LNK shortcut via WScript.Shell targeting pythonw.exe with LICENSE.txt argument"
+    },
+    {
+      "technique_id": "T1053.005",
+      "observable": "Creation of scheduled task named PythonLauncher-XXX (3 random characters) with AtLogOn trigger and Highest run level, executing pythonw.exe LICENSE.txt or equivalent.",
+      "source_context": "Creates scheduled task via New-ScheduledTask with randomized name (PythonLauncher-{3 random characters}), trigger AtLogOn, RunLevel Highest"
+    },
+    {
+      "technique_id": "T1071.001",
+      "observable": "HTTP(S) traffic to HWID-parameterized paths on eorthopaedics.com (/feed/), sastoro.com (/alpha/), windowscreenrepairnearme.com, aipythondevs.com, web-devtools.com (/starlandfox, /x32remka, /dopfile); User-Agent Chrome/138; JSON XOR-encrypted with “helo1”. Also JSON-RPC eth_call to polygon-rpc.com targeting contract 0x6ae382ed2154cc84c6672e4e908cd2c69c1b35ba.",
+      "source_context": "C2 URLs incorporate a victim hardware identifier derived from the C: drive volume serial number ... polygon-rpc.com ... smart contract 0x6ae382ed2154cc84c6672e4e908cd2c69c1b35ba"
+    },
+    {
+      "technique_id": "T1102.002",
+      "observable": "Outbound connections or API calls to Telegram Bot API for bots 8384531459 (skuefq_bot) or 7993597060 (komandastuk_bot) containing machine fingerprint + crypto wallet inventory; presence of private channel “stuk komanda”.",
+      "source_context": "two Telegram bots, “8384531459” (“skuefq_bot”) and “7993597060” (“komandastuk_bot”) ... private live Telegram channel called “stuk komanda”"
+    },
+    {
+      "technique_id": "T1555.003",
+      "observable": "CastleStealer (.NET) accessing Chromium/Firefox Login Data / Cookies / Web Data SQLite databases and performing DPAPI/AES-GCM decryption of browser credentials.",
+      "source_context": "CastleStealer is a .NET stealer that targets credentials ... Chromium/Firefox SQLite DBs, DPAPI/AES-GCM decryption"
+    },
+    {
+      "technique_id": "T1005",
+      "observable": "Enumeration of 40+ cryptocurrency wallet directories and browser extensions; collection of desktop screenshots (PNG → Base64 in memory); staging of recon data into XOR-encrypted JSON.",
+      "source_context": "Enumerates over 40 cryptocurrency wallets on desktop and browser extensions ... captures desktop screenshot as PNG, Base64-encodes in memory"
+    },
+    {
+      "technique_id": "T1620",
+      "observable": "In-memory execution of Python RAT (Starland), 32/64-bit shellcode (via VirtualAllocEx / WriteProcessMemory / QueueUserAPC / CreateRemoteThread), and PowerShell WLDR agent without writing primary payloads to disk.",
+      "source_context": "executes an embedded Python RAT ... in the victim's machine memory ... shellcode for 64-bit and 32-bit Windows environments ... PowerShell agent in the victim's machine memory"
+    },
+    {
+      "technique_id": "T1027",
+      "observable": "XOR decryption of embedded Python payload with key 0xC6; XOR of beacon JSON with “helo1”; AES-256-CBC + HMAC-SHA256 for WLDR C2; heavily obfuscated PowerShell stagers.",
+      "source_context": "XOR decrypts (key 198/0xC6) ... XOR encrypts with key \"helo1\" ... AES-256-CBC with HMAC-SHA256 ... heavily obfuscated"
+    },
+    {
+      "technique_id": "T1573.001",
+      "observable": "WLDR agent HTTPS beacons using AES-256-CBC + HMAC-SHA256 with PBKDF2-SHA256 (5000 iterations) derived session keys, protocol tag “WSv1”, new IV per message.",
+      "source_context": "encrypted HTTP beaconing (AES-256-CBC with HMAC-SHA256, session keys via PBKDF2-SHA256, 5000 iterations, random IV) ... protocol version tag “WSv1”"
+    },
+    {
+      "technique_id": "T1055",
+      "observable": "Process injection of shellcode using VirtualAllocEx, WriteProcessMemory, CreateRemoteThread, QueueUserAPC, ResumeThread from a pythonw.exe or PowerShell parent.",
+      "source_context": "loads Windows APIs via Python's ctypes (e.g., kernel32.dll, VirtualAllocEx, WriteProcessMemory, CreateRemoteThread ... QueueUserAPC)"
+    },
+    {
+      "technique_id": "T1036.005",
+      "observable": "Python loader written/disguised as LICENSE.txt and executed via pythonw.exe LICENSE.txt; trojanized installers that mimic legitimate software names and icons.",
+      "source_context": "LICENSE.txt (disguised compiled Python loader) ... trojanized installer lures"
+    },
+    {
+      "technique_id": "T1497.001",
+      "observable": "Starland checks current username against blacklist (WDAGUtilityAccount etc.) and computer name against known sandbox names (Cuckoo, Any.Run, Joe Sandbox, Hybrid Analysis) before proceeding; also checks for Zone.Identifier ADS on the installer.",
+      "source_context": "Compares logged-on username against hardcoded list (e.g., WDAGUtilityAccount); checks computer name against sandbox hostnames (e.g., Cuckoo, Any.Run ...)"
+    }
+  ],
+  "data_sources": [
+    "process_creation",
+    "command_line",
+    "file_creation",
+    "registry",
+    "scheduled_task",
+    "network_flow",
+    "dns",
+    "http_logs",
+    "script_block_logging",
+    "module_load",
+    "edr_process",
+    "browser_history_artifacts",
+    "file_hash"
+  ],
+  "asset_classes": [
+    "windows_endpoints",
+    "user_workstations",
+    "browsers",
+    "developer_workstations",
+    "it_admin_tools",
+    "cryptocurrency_wallets",
+    "identity_systems"
+  ],
+  "affected_products": null,
+  "adversary_context": "UAT-11795 is a Russian-speaking, financially motivated actor active since at least June 2025. Campaign is opportunistic and volume-driven, distributing trojanized installers of popular IT, developer, collaboration and gaming software primarily against U.S. victims (secondary: Germany, Romania, Venezuela). Novel tooling includes the Python Starland RAT (with Polygon smart-contract C2 fallback) and the PowerShell WLDR in-memory C2 framework. Secondary payloads CastleStealer and Remcos expand credential and remote-access capabilities. High emphasis on anti-analysis, multi-channel C2 resilience, and crypto-wallet theft.",
+  "extrapolation_flags": [
+    "Exact file hashes not published in the blog body (only ClamAV/Snort coverage and a GitHub IOC link); domain and behavioral indicators are the primary public observables.",
+    "ClickFix delivery is described as “likely”; exact social-engineering lure content not reproduced.",
+    "Full WLDR protocol message formats beyond AES + PBKDF2 and “WSv1” tag are not detailed."
+  ]
+}

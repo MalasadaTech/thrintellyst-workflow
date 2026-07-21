@@ -1,0 +1,24 @@
+title: pythonw.exe Execution with LICENSE.txt Argument (Starland Loader)
+id: a1b2c3d4-1179-5e6f-abcd-ef1234567890
+status: experimental
+description: Detects pythonw.exe launched with LICENSE.txt as an argument, the loader pattern used by UAT-11795 Starland RAT.
+references:
+  - https://blog.talosintelligence.com/uat-11795-deploys-novel-starland-rat-and-bespoke-wldr-c2-implant-in-financially-motivated-campaign/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\pythonw.exe'
+    CommandLine|contains: 'LICENSE.txt'
+  condition: selection
+falsepositives:
+  - Legitimate software that packages a LICENSE.txt and invokes pythonw.exe with it (rare)
+level: high
+tags:
+  - attack.execution
+  - attack.t1059.006
+  - malware.starland
+  - actor.uat-11795

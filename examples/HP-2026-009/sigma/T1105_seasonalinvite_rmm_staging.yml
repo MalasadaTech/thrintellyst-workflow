@@ -1,0 +1,23 @@
+title: Download from SeasonalInvite RMM Staging Domains
+id: seasonal-1105-001
+status: experimental
+description: Detects network connections to known SeasonalInvite RMM staging infrastructure.
+references:
+  - https://www.forescout.com/blog/seasonalinvite-new-phishing-campaign-abuses-ecards-and-rmm/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: dns
+detection:
+  selection:
+    query|contains:
+      - 'westseattlehc.screenconnect.com'
+      - 'r2.dev'
+  condition: selection
+falsepositives:
+  - Legitimate ScreenConnect or Cloudflare R2 usage (correlate with context)
+level: high
+tags:
+  - attack.command_and_control
+  - attack.t1105
+  - campaign.seasonalinvite

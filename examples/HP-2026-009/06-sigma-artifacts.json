@@ -1,0 +1,30 @@
+[
+  {
+    "technique_id": "T1204.002",
+    "title": "Execution of SeasonalInvite Named Payloads",
+    "path": "sigma/T1204.002_seasonalinvite_filenames.yml",
+    "level": "medium",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1105",
+    "title": "Download from SeasonalInvite RMM Staging Domains",
+    "path": "sigma/T1105_seasonalinvite_rmm_staging.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1218.007",
+    "title": "Msiexec Silent Install of Adobe-Masquerading MSI",
+    "path": "sigma/T1218.007_msiexec_adobeeinstaller.yml",
+    "level": "medium",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1078",
+    "title": "Unexpected ScreenConnect or LogMeIn Resolve Installation",
+    "path": "sigma/T1078_unexpected_rmm_install.yml",
+    "level": "high",
+    "status": "candidate"
+  }
+]

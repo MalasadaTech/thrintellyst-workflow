@@ -1,0 +1,64 @@
+{
+  "techniques": [
+    {
+      "id": "T1566.002",
+      "name": "Phishing: Spearphishing Link",
+      "source_excerpt": "phishing emails and drive-by downloads ... entry point was a social engineering lure tied to seasonal events ... pages impersonating BlueMountain",
+      "notes": "eCard-themed phishing leading to auto-download pages."
+    },
+    {
+      "id": "T1204.002",
+      "name": "User Execution: Malicious File",
+      "source_excerpt": "modal overlay then instructs the victim to “double-click to launch the e-Card” ... BAT, VBS, EXE, MSI, PKG payloads",
+      "notes": "Auto-download followed by user double-click of RMM installer."
+    },
+    {
+      "id": "T1059.001",
+      "name": "Command and Scripting Interpreter: PowerShell",
+      "source_excerpt": "uses PowerShell to spawn a new instance of the current script with -Verb RunAs ... hidden PowerShell instance",
+      "notes": "Elevation and staging."
+    },
+    {
+      "id": "T1059.005",
+      "name": "Command and Scripting Interpreter: Visual Basic",
+      "source_excerpt": "obfuscated VBScript file ... non-obfuscated VBS variant ... ExecuteGlobal",
+      "notes": "Multiple VBS loaders for RMM."
+    },
+    {
+      "id": "T1218.007",
+      "name": "System Binary Proxy Execution: Msiexec",
+      "source_excerpt": "msiexec /i \"C:\\Windows\\Temp\\adobeeinstaller.msi\" /qn /norestart",
+      "notes": "Silent MSI installation of RMM clients."
+    },
+    {
+      "id": "T1105",
+      "name": "Ingress Tool Transfer",
+      "source_excerpt": "downloads ScreenConnect client from westseattlehc[.]screenconnect[.]com ... LogMeInResolve_Unattended[.]msi from r2[.]dev",
+      "notes": "Download of legitimate RMM installers from attacker-controlled or trial tenants."
+    },
+    {
+      "id": "T1036.005",
+      "name": "Masquerading: Match Legitimate Name or Location",
+      "source_excerpt": "adobeeinstaller.msi ... SSA-2025-96420.msi ... New-year-Invite2026.exe ... Rsvp Invitation.bat",
+      "notes": "Payloads named after Adobe, SSA, seasonal events, RSVP."
+    },
+    {
+      "id": "T1078",
+      "name": "Valid Accounts",
+      "source_excerpt": "abuse of commercial Remote Monitoring and Management (RMM) tools ... ConnectWise ScreenConnect, LogMeIn Resolve, Kaseya, and O&O Syspectr",
+      "notes": "Legitimate RMM clients provide the attacker with valid remote access."
+    },
+    {
+      "id": "T1548.002",
+      "name": "Abuse Elevation Control Mechanism: Bypass User Account Control",
+      "source_excerpt": "PowerShell ... -Verb RunAs ... Application.ShellExecute with “runas” to trigger a UAC consent prompt",
+      "notes": "UAC consent (not full bypass); social engineering for elevation."
+    },
+    {
+      "id": "T1071.001",
+      "name": "Application Layer Protocol: Web Protocols",
+      "source_excerpt": "POSTs the results as JSON to ./report.php ... api.ipify.org ... ipapi.co",
+      "notes": "Telemetry and download staging over HTTP(S)."
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+[
+  {
+    "technique_id": "T1204.002",
+    "starters": [
+      {
+        "description": "ClickFix-style PowerShell one-liners that download and execute a binary from a remote URL, often with Zone.Identifier removal.",
+        "logic": "process_creation where process_name == \"powershell.exe\" AND command_line CONTAINS \"-ep bypass\" AND (command_line CONTAINS \"DownloadFile\" OR command_line CONTAINS \"WebClient\") AND (command_line CONTAINS \"Zone.Identifier\" OR command_line CONTAINS \"memshowblob\" OR command_line CONTAINS \"forum\")",
+        "data_sources_hint": ["process_creation", "command_line"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1059.001",
+    "starters": [
+      {
+        "description": "PowerShell downloading from known TELEPUZ staging domains or using obfuscated string concatenation for hostnames.",
+        "logic": "process_creation where process_name == \"powershell.exe\" AND (command_line CONTAINS \"memshowblob\" OR command_line CONTAINS \"hurgadatour\" OR command_line CONTAINS \"'memsho'+'wblob'\")",
+        "data_sources_hint": ["process_creation", "command_line", "script_block_logging"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1105",
+    "starters": [
+      {
+        "description": "VIDAR or unknown process downloading install.exe / telepuz.dll from hurgadatour.shop or related domains.",
+        "logic": "network_flow OR file_creation where (destination_domain CONTAINS \"hurgadatour\" OR file_name IN (\"install.exe\", \"telepuz.dll\")) AND process_name NOT IN known_browsers",
+        "data_sources_hint": ["network_flow", "file_creation", "dns"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1218.011",
+    "starters": [
+      {
+        "description": "rundll32.exe loading DLLs from %ProgramData% or %AppData% paths that contain printer/driver-like folder names.",
+        "logic": "process_creation where process_name == \"rundll32.exe\" AND (command_line CONTAINS \"ProgramData\" OR command_line CONTAINS \"AppData\") AND (command_line CONTAINS \"XeroxPrint\" OR command_line CONTAINS \"Jundrax\" OR command_line CONTAINS \"QualcommRF\" OR command_line CONTAINS \"DCFG\" OR command_line CONTAINS \"MiravaDevices\" OR command_line CONTAINS \"grpeng\" OR command_line CONTAINS \"IrenScanner\" OR command_line CONTAINS \"dsp_agent\")",
+        "data_sources_hint": ["process_creation", "command_line"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1543.003",
+    "starters": [
+      {
+        "description": "Creation of Windows service named CipherAllocator or registry keys under PilotmasterMast.",
+        "logic": "service_creation OR registry where (service_name == \"CipherAllocator\" OR registry_path CONTAINS \"Services\\\\CipherAllocator\" OR registry_path CONTAINS \"Services\\\\PilotmasterMast\")",
+        "data_sources_hint": ["service_creation", "registry"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1071.001",
+    "starters": [
+      {
+        "description": "WebSocket or HTTPS connections to /cdn/health?sid= paths on known or suspicious C2 domains.",
+        "logic": "network_flow OR http_logs OR websocket_logs where (url_path CONTAINS \"/cdn/health?sid=\" OR url_path CONTAINS \"/cdn/health\") AND (destination_domain CONTAINS \"snehamumbai\" OR destination_domain CONTAINS \"joycedoula\" OR destination_domain CONTAINS \"cal.\")",
+        "data_sources_hint": ["network_flow", "http_logs", "websocket_logs", "dns"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1555.003",
+    "starters": [
+      {
+        "description": "Processes accessing browser credential stores after TELEPUZ module download or from rundll32/svchost parents.",
+        "logic": "file_access where (file_path CONTAINS \"Login Data\" OR file_path CONTAINS \"Cookies\" OR file_path CONTAINS \"Web Data\") AND process_name IN (\"rundll32.exe\", \"svchost.exe\") AND parent_process NOT IN browser_processes",
+        "data_sources_hint": ["file_creation", "edr_process"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1056.001",
+    "starters": [
+      {
+        "description": "Download of keylogger module binary or processes with keylogging indicators after TELEPUZ infection.",
+        "logic": "file_creation where file_name CONTAINS \"kMP6HBGEA8\" OR (process_name == \"rundll32.exe\" AND network_connection to C2 followed by high volume of keyboard API calls)",
+        "data_sources_hint": ["file_creation", "network_flow", "edr_process"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1620",
+    "starters": [
+      {
+        "description": "rundll32 or svchost performing VirtualAlloc / WriteProcessMemory / CreateRemoteThread after C2 communication.",
+        "logic": "api_call OR edr_process where process_name IN (\"rundll32.exe\", \"svchost.exe\") AND api_call IN (\"VirtualAlloc\", \"VirtualAllocEx\", \"WriteProcessMemory\", \"CreateRemoteThread\", \"NtCreateThreadEx\")",
+        "data_sources_hint": ["edr_process", "module_load"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1027",
+    "starters": [
+      {
+        "description": "Presence of known TELEPUZ sample hashes or high-entropy DLLs in the observed install paths.",
+        "logic": "file_hash where hash_sha256 IN (\"58aec6e3835aaf20f7b4a7e308b36a19e7454673a6f71783871e9bcf6cae8eed\", \"bf3b4e645a3c0c23f87c55971069014f7424ad14497371ee7567eff68ffaf343\", \"ff791fe1532a2dc3b3c188a71bfd0177f973ef228e4d1dda1db6d3c4b0d62b3e\", \"03fa348b70819296c958c842e7646b3b7efe5fa217ed5098143003c47995a746\")",
+        "data_sources_hint": ["file_hash"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1497.001",
+    "starters": [
+      {
+        "description": "Processes querying hardware metrics (CPU count, RAM, disk) or LCID / username blacklists consistent with TELEPUZ anti-VM logic.",
+        "logic": "process_creation OR script_block_logging where (command_line CONTAINS \"Win32_Processor\" OR command_line CONTAINS \"TotalPhysicalMemory\" OR command_line CONTAINS \"sandbox\" OR command_line CONTAINS \"cuckoo\" OR command_line CONTAINS \"WDAGUtilityAccount\")",
+        "data_sources_hint": ["process_creation", "command_line"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1036.005",
+    "starters": [
+      {
+        "description": "File creation of DLLs with names matching observed masquerade patterns under ProgramData or AppData.",
+        "logic": "file_creation where file_name ENDS_WITH \".dll\" AND (file_path CONTAINS \"XeroxPrint\" OR file_path CONTAINS \"Jundrax\" OR file_path CONTAINS \"QualcommRF\" OR file_path CONTAINS \"DCFG\" OR file_path CONTAINS \"MiravaDevices\" OR file_name IN (\"grpeng.dll\", \"IrenScanner.dll\", \"dsp_agent.dll\", \"etwhost.dll\", \"systemreset.dll\", \"noraxrecovery.dll\", \"SvcValidator.dll\"))",
+        "data_sources_hint": ["file_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1102",
+    "starters": [
+      {
+        "description": "Connections to Telegram/Steam fallback profiles or DNS lookups of codebasecode.com / Polygon RPC associated with C2 resolution.",
+        "logic": "dns OR network_flow where query_name == \"codebasecode.com\" OR destination_domain CONTAINS \"t.me\" OR destination_domain CONTAINS \"steamcommunity.com\" OR (destination_domain CONTAINS \"polygon\" AND request_body CONTAINS \"0xf55Bea1FdCf1c3ABb39ab92567C09aC1BFf6753E\")",
+        "data_sources_hint": ["dns", "network_flow", "http_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1574.002",
+    "starters": [
+      {
+        "description": "Loading of system DLLs (dfscli, davhlpr, msdtclog, dsrole, secur32) followed by modification of their .text section or unusual syscall behavior from those modules.",
+        "logic": "module_load where ImageLoaded ENDS_WITH (\"dfscli.dll\" OR \"davhlpr.dll\" OR \"msdtclog.dll\" OR \"dsrole.dll\" OR \"secur32.dll\") AND subsequent memory_modification of the loaded module",
+        "data_sources_hint": ["module_load", "edr_process"]
+      }
+    ]
+  }
+]

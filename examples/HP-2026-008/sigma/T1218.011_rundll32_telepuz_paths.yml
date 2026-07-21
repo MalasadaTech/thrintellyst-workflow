@@ -1,0 +1,38 @@
+title: rundll32 Loading TELEPUZ-like DLL from Masqueraded Paths
+id: telepuz-1218-011-001
+status: experimental
+description: Detects rundll32.exe loading DLLs from paths and names consistent with TELEPUZ installation (printer/driver masquerade under ProgramData/AppData).
+references:
+  - https://www.elastic.co/security-labs/telepuz-maas-malware-clickfix
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\rundll32.exe'
+    CommandLine|contains:
+      - 'ProgramData'
+      - 'AppData'
+    CommandLine|contains:
+      - 'XeroxPrint'
+      - 'Jundrax'
+      - 'QualcommRF'
+      - 'DCFG'
+      - 'MiravaDevices'
+      - 'grpeng'
+      - 'IrenScanner'
+      - 'dsp_agent'
+      - 'etwhost'
+      - 'systemreset'
+      - 'noraxrecovery'
+      - 'SvcValidator'
+  condition: selection
+falsepositives:
+  - Legitimate printer or driver software using similar folder names (verify reputation)
+level: high
+tags:
+  - attack.defense_evasion
+  - attack.t1218.011
+  - malware.telepuz

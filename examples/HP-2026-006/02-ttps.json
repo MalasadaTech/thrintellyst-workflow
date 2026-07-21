@@ -1,0 +1,82 @@
+{
+  "techniques": [
+    {
+      "id": "T1071.001",
+      "name": "Application Layer Protocol: Web Protocols",
+      "source_excerpt": "It uses the Microsoft Graph API through a compromised Microsoft 365 account ... to communicate with operators, concealing C2 traffic within legitimate Microsoft 365 communications. ... GET /users/{mailbox}/calendarView ... POST /users/{mailbox}/calendar/events ... POST .../attachments ... PATCH .../events/{event-id}",
+      "notes": "Primary C2 over HTTPS to Microsoft Graph endpoints; blends with legitimate M365 traffic."
+    },
+    {
+      "id": "T1102.002",
+      "name": "Web Service: Bidirectional Communication",
+      "source_excerpt": "It treats the compromised mailbox’s calendar as a two-way dead-drop: operators plant tasking as calendar events, and the implant exfiltrates stolen files by creating events with encrypted data attached. Events are dated to 13 May 2050 to avoid detection.",
+      "notes": "Calendar events + attachments serve as bidirectional dead-drop; far-future date is anti-forensic."
+    },
+    {
+      "id": "T1567.002",
+      "name": "Exfiltration Over Web Service",
+      "source_excerpt": "the implant exfiltrates stolen files by creating events with encrypted data attached. ... uploads encrypted chunks as File{n}.txt ... contentType: application/octet-stream",
+      "notes": "Exfil via Graph API file attachments on calendar events."
+    },
+    {
+      "id": "T1071.004",
+      "name": "Application Layer Protocol: DNS",
+      "source_excerpt": "A secondary channel uses DNS tunneling via IPv6 AAAA records against “cloudlanecdn[.]com” to refresh Microsoft Entra ID (Azure AD) credentials ... Length: {random}.{7charTaskID}.{fieldIndex}.p.cloudlanecdn[.]com ... Data: {random}.{7charTaskID}.{fieldIndex}.{byteOffset}.q.cloudlanecdn[.]com",
+      "notes": "IPv6 AAAA tunneling for credential refresh; 14-byte chunks per response."
+    },
+    {
+      "id": "T1552.001",
+      "name": "Unsecured Credentials: Credentials In Files",
+      "source_excerpt": "Hardcoded embedded config written to logAzure.txt on execution. Includes Entra ID details, mailbox, C2 domain, RSA keys. ... updated to logAzure.txt.",
+      "notes": "logAzure.txt stores tenantId, clientId, clientSecret, mailbox, RSA keys."
+    },
+    {
+      "id": "T1550.001",
+      "name": "Use Alternate Authentication Material: Application Access Token",
+      "source_excerpt": "Microsoft Graph API access via compromised Entra ID credentials (client-credentials OAuth2). ... refresh Microsoft Entra ID (Azure AD) credentials",
+      "notes": "Uses client-credentials flow with stored client secret to obtain Graph tokens."
+    },
+    {
+      "id": "T1027",
+      "name": "Obfuscated Files or Information",
+      "source_excerpt": "Graph payloads are secured with hybrid RSA + AES encryption using separate key pairs for tasking and exfiltration. ... RSA-OAEP wraps AES-256-GCM key.",
+      "notes": "Hybrid crypto on all Graph payloads; attachments appear as opaque File{n}.txt."
+    },
+    {
+      "id": "T1041",
+      "name": "Exfiltration Over C2 Channel",
+      "source_excerpt": "the implant exfiltrates stolen files by creating events with encrypted data attached",
+      "notes": "Exfil occurs over the same Graph calendar channel used for C2."
+    },
+    {
+      "id": "T1059.003",
+      "name": "Command and Scripting Interpreter: Windows Command Shell",
+      "source_excerpt": "HOLLOWGRAPH is a .NET NativeAOT-compiled DLL ... Loader supplies string: <command>_;;_<arg0>_,_<arg1>_,_<arg2>",
+      "notes": "Mapped loosely; primary execution is .NET NativeAOT DLL. Command parsing is custom string-based. Alternative mapping T1129 Shared Modules or T1620 Reflective Code Loading possible for NativeAOT."
+    },
+    {
+      "id": "T1129",
+      "name": "Shared Modules",
+      "source_excerpt": "HOLLOWGRAPH is a .NET NativeAOT-compiled DLL operating as a two-command malware linked to the Cavern C2 framework. ... plugin loading (command as DLL name concatenated with CLD)",
+      "notes": "Cavern modular plugin architecture; commands load as DLLs."
+    },
+    {
+      "id": "T1036.005",
+      "name": "Masquerading: Match Legitimate Name or Location",
+      "source_excerpt": "configuration file, disguised as a log file ... logAzure.txt",
+      "notes": "Config written as logAzure.txt to blend with legitimate log files."
+    },
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "source_excerpt": "through a compromised Microsoft 365 account observed in Israel ... compromised Entra ID credentials",
+      "notes": "Relies on already-compromised M365 / Entra ID application credentials."
+    },
+    {
+      "id": "T1588.001",
+      "name": "Obtain Capabilities: Malware",
+      "source_excerpt": "HOLLOWGRAPH is a new malware sample identified by Group-IB, attributed with high confidence to the Cavern backdoor framework",
+      "notes": "Cavern is an existing modular framework; HOLLOWGRAPH is a specialized module/variant."
+    }
+  ]
+}

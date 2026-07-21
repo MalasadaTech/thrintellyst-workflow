@@ -1,0 +1,28 @@
+title: Suspicious logAzure.txt Outside Expected Paths
+id: 708192a3-b425-3456-abcd-567890123456
+status: experimental
+description: Detects creation of logAzure.txt in non-standard paths (outside typical Azure log directories), consistent with HOLLOWGRAPH masquerading its configuration as a log file.
+references:
+  - https://www.group-ib.com/blog/hollowgraph-microsoft-365/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|endswith: '\logAzure.txt'
+  filter_legit:
+    TargetFilename|contains:
+      - '\Azure\'
+      - '\LogFiles\'
+      - '\AppData\Local\Microsoft\'
+  condition: selection and not filter_legit
+falsepositives:
+  - Custom logging frameworks that choose the name logAzure.txt
+level: medium
+tags:
+  - attack.defense_evasion
+  - attack.t1036.005
+  - malware.hollowgraph
+  - framework.cavern

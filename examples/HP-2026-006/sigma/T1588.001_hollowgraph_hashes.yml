@@ -1,0 +1,29 @@
+title: HOLLOWGRAPH Known Sample Hashes
+id: 8192a3b4-c536-4567-bcde-678901234567
+status: experimental
+description: Detects presence of known HOLLOWGRAPH sample SHA-256 hashes on disk or in process memory.
+references:
+  - https://www.group-ib.com/blog/hollowgraph-microsoft-365/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    Hashes|contains:
+      - 'SHA256=75e51774b8f79e5f256eaae639635f911b3e744d4774fd6068dd980255621509'
+      - 'SHA256=F3f3006f8304788251b153d53b305322b8acab0c66ec816b8d9f101bcc851da3'
+      - 'SHA256=B3d0f6e4e3be395fd7cf9e8101c89963d77216578cbb117a6ac9bc3564485eff'
+      - '75e51774b8f79e5f256eaae639635f911b3e744d4774fd6068dd980255621509'
+      - 'f3f3006f8304788251b153d53b305322b8acab0c66ec816b8d9f101bcc851da3'
+      - 'b3d0f6e4e3be395fd7cf9e8101c89963d77216578cbb117a6ac9bc3564485eff'
+  condition: selection
+falsepositives:
+  - None expected (known malware samples)
+level: critical
+tags:
+  - attack.resource_development
+  - attack.t1588.001
+  - malware.hollowgraph
+  - framework.cavern

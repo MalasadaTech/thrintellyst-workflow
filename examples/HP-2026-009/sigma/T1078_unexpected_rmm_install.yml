@@ -1,0 +1,25 @@
+title: Unexpected ScreenConnect or LogMeIn Resolve Installation
+id: seasonal-1078-001
+status: experimental
+description: Detects installation or first-run of ScreenConnect or LogMeIn Resolve clients, especially when not from known IT management processes.
+references:
+  - https://www.forescout.com/blog/seasonalinvite-new-phishing-campaign-abuses-ecards-and-rmm/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|contains:
+      - 'ScreenConnect'
+      - 'LogMeIn'
+      - 'Resolve'
+  condition: selection
+falsepositives:
+  - Legitimate IT-managed RMM deployments (scope to non-admin users or unexpected parents)
+level: high
+tags:
+  - attack.persistence
+  - attack.t1078
+  - campaign.seasonalinvite

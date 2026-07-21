@@ -1,0 +1,97 @@
+{
+  "behavioral_observables": [
+    {
+      "technique_id": "T1204.002",
+      "observable": "User is socially engineered via ClickFix to paste and execute a PowerShell one-liner that downloads a binary (e.g., f322a5fa.exe) from memshowblob.forum and runs it from %TEMP%.",
+      "source_context": "ClickFix social engineering infection ... prompted to copy and paste, then execute, a Windows shell command ... downloads the second stage from ... memshowblob[.]forum"
+    },
+    {
+      "technique_id": "T1059.001",
+      "observable": "PowerShell with -NoP -w h -ep bypass downloading via [Net.WebClient]::DownloadFile (or obfuscated variant) and immediately executing the file after removing Zone.Identifier.",
+      "source_context": "PowerShell.exe\" -NoP -w h -ep bypass -c \"$h='memsho'+'wblob[.]forum' ... DownloadFile ... ri($f+':Zone.Identifier') ... & $f"
+    },
+    {
+      "technique_id": "T1105",
+      "observable": "VIDAR Go variant downloads TELEPUZ stager (install.exe) and main DLL (telepuz.dll) from hurgadatour.shop (or related domains) and executes them.",
+      "source_context": "VIDAR ... downloading and executing two additional components: the TELEPUZ stager (install.exe) and the main binary (telepuz.dll) ... from the hurgadatour[.]shop domain"
+    },
+    {
+      "technique_id": "T1218.011",
+      "observable": "rundll32.exe loading a DLL from %ProgramData% or %AppData% paths that resemble printer/driver software (XeroxPrint, Jundrax, QualcommRF, DCFG, etc.) and calling a non-standard export.",
+      "source_context": "execute it using rundll32 with the specified export name ... re-execute the malware using rundll32.exe"
+    },
+    {
+      "technique_id": "T1543.003",
+      "observable": "Creation of Windows service named CipherAllocator (registry keys under HKLM\\SYSTEM\\CurrentControlSet\\Services\\CipherAllocator and PilotmasterMast) that runs the payload under svchost.exe.",
+      "source_context": "Registers itself as a service with name CipherAllocator ... Executes within a new svchost.exe instance"
+    },
+    {
+      "technique_id": "T1071.001",
+      "observable": "Outbound WebSocket connections to paths matching /cdn/health?sid=<session_id> on C2 domains (cal.snehamumbai.org, cal.joycedoula.com.br, and related infrastructure); JSON protocol, optional TLS via SChannel.",
+      "source_context": "Uses WebSockets for communication with URL /cdn/health?sid=<session_id> ... JSON-based"
+    },
+    {
+      "technique_id": "T1555.003",
+      "observable": "Download and execution of stealer or ChromeElevator modules that access browser credential stores and extract cookies/credentials.",
+      "source_context": "DownloadStartStealer ... ExtractChromeCookiesUsingDownloadedChromeElevator ... Stealer module ... chromelevator.bin"
+    },
+    {
+      "technique_id": "T1056.001",
+      "observable": "Download and start of keylogger module (kMP6HBGEA8.bin) that captures keystrokes.",
+      "source_context": "DownloadStartKeyLogger ... KeyLogger module"
+    },
+    {
+      "technique_id": "T1620",
+      "observable": "In-memory loading of PE modules, shellcode injection, or RunPE of secondary payloads downloaded from C2.",
+      "source_context": "DownloadRunPE ... InjectShellcode ... DownloadRunModule"
+    },
+    {
+      "technique_id": "T1027",
+      "observable": "Presence of custom RC4 string decryption, import hashing (seed 0x97C2CA4B), garbage instructions, and indirect syscall trampolines patched into loaded system DLLs (dfscli.dll, davhlpr.dll, etc.).",
+      "source_context": "Garbage instructions ... Import Hashing ... String Encryption ... custom RC4 ... Indirect Syscalls ... patches the library's .text section"
+    },
+    {
+      "technique_id": "T1497.001",
+      "observable": "Checks for <2 CPUs, <2 GB RAM, low disk space, CIS LCID values, and blacklisted usernames/computer names (sandbox, malware, cuckoo, etc.) before full execution.",
+      "source_context": "anti-VM and geolocation checks ... fewer than two CPUs, less than 2GB of memory ... LCID ... hardcoded list of CIS countries ... username and computer name blacklists"
+    },
+    {
+      "technique_id": "T1036.005",
+      "observable": "DLL and folder names chosen to mimic legitimate printer/driver or system software (grpeng.dll, IrenScanner.dll, dsp_agent.dll, etwhost.dll, systemreset.dll, etc.) under %ProgramData% or %AppData%.",
+      "source_context": "exports ... disguise the library as legitimate software ... %ProgramData%\\XeroxPrint\\...\\grpeng.dll ... Jundrax ... QualcommRF"
+    },
+    {
+      "technique_id": "T1102",
+      "observable": "Fallback C2 resolution via Telegram profile (t.me/chanadarkpart), Steam profile, DNS lookup of codebasecode.com, or Polygon smart-contract eth_call.",
+      "source_context": "Fallback C2 URLs XOR-encrypted ... Telegram ... Steam profile ... DNS: codebasecode[.]com ... Polygon blockchain"
+    }
+  ],
+  "data_sources": [
+    "process_creation",
+    "command_line",
+    "file_creation",
+    "registry",
+    "service_creation",
+    "network_flow",
+    "dns",
+    "http_logs",
+    "websocket_logs",
+    "module_load",
+    "edr_process",
+    "script_block_logging",
+    "file_hash"
+  ],
+  "asset_classes": [
+    "windows_endpoints",
+    "user_workstations",
+    "browsers",
+    "identity_systems"
+  ],
+  "affected_products": null,
+  "adversary_context": "TELEPUZ is a modular MaaS in active development since late April 2026, currently distributed primarily through ClickFix-VIDAR chains. Lightweight C-written implant with sophisticated evasion (indirect syscalls, custom RC4, import hashing, anti-VM). Supports downloadable modules for stealing, keylogging, webinject (banking form manipulation via CDP), and privilege elevation. Multi-source C2 fallback (Telegram/Steam/DNS/Polygon) provides resilience. Daily builds on VirusTotal indicate commercial or rapidly evolving operation.",
+  "extrapolation_flags": [
+    "Exact export names used by rundll32 vary by sample and are chosen to look legitimate; detections should focus on path + rundll32 rather than specific export strings.",
+    "Full list of C2 domains is larger than the high-signal subset listed; infrastructure is rotating.",
+    "WebInjector configuration details are extensive; behavioral detection of CDP/WebDriver attachment to browsers is more reliable than static config matching."
+  ]
+}

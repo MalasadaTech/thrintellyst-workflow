@@ -1,0 +1,26 @@
+title: Telegram Bot API Traffic to Known UAT-11795 Bots
+id: a7b8c9d0-1179-b425-abcd-567890123456
+status: experimental
+description: Detects HTTP traffic to Telegram Bot API involving the specific bot IDs used by UAT-11795 for beaconing.
+references:
+  - https://blog.talosintelligence.com/uat-11795-deploys-novel-starland-rat-and-bespoke-wldr-c2-implant-in-financially-motivated-campaign/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: proxy
+detection:
+  selection:
+    c-uri|contains:
+      - '8384531459'
+      - '7993597060'
+      - 'skuefq_bot'
+      - 'komandastuk_bot'
+    cs-host|contains: 'api.telegram.org'
+  condition: selection
+falsepositives:
+  - None expected for these specific bot IDs
+level: medium
+tags:
+  - attack.command_and_control
+  - attack.t1102.002
+  - actor.uat-11795

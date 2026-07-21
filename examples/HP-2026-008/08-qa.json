@@ -1,0 +1,9 @@
+{
+  "pass": true,
+  "gaps": [],
+  "warnings": [
+    "C2 domain list is partial and rotating; behavioral path and service/mutex detections are more durable than pure domain IOCs.",
+    "Export names for rundll32 are sample-specific and chosen to look legitimate; path-based detection is preferred.",
+    "WebInjector and module behaviors require additional correlation (browser process attachment, CDP ports 9222-9229) for higher fidelity."
+  ]
+}

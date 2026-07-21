@@ -1,0 +1,16 @@
+{
+  "produce_package": true,
+  "primary_audience": "both",
+  "rationale": "SeasonalInvite delivers highly actionable initial-access and persistence behaviors via eCard phishing that auto-downloads and socially engineers users into executing commercial RMM tools (ScreenConnect, LogMeIn Resolve, Kaseya, O&O Syspectr). Affects Windows and macOS endpoints. Broad relevance to any organization with email users and RMM controls; no narrow CVE scoping.",
+  "key_ttps_present": [
+    "T1566.002 Phishing: Spearphishing Link",
+    "T1204.002 User Execution: Malicious File",
+    "T1059.001 PowerShell / T1059.005 Visual Basic",
+    "T1218.007 Msiexec",
+    "T1078 Valid Accounts (RMM as legitimate remote access)",
+    "T1105 Ingress Tool Transfer",
+    "T1036 Masquerading (Adobe/SSA/eCard names)"
+  ],
+  "product_scoped": false,
+  "matching_products": []
+}

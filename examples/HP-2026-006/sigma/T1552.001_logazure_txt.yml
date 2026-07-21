@@ -1,0 +1,24 @@
+title: Creation of logAzure.txt Configuration File
+id: 4d5e6f70-8192-0123-defa-234567890123
+status: experimental
+description: Detects creation or modification of logAzure.txt, the on-disk configuration file used by HOLLOWGRAPH to store Entra ID credentials, mailbox, C2 domain and RSA keys.
+references:
+  - https://www.group-ib.com/blog/hollowgraph-microsoft-365/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|endswith: '\logAzure.txt'
+  condition: selection
+falsepositives:
+  - Legitimate Azure-related logging tools that produce a file of the exact same name (unlikely)
+level: high
+tags:
+  - attack.credential_access
+  - attack.t1552.001
+  - attack.t1036.005
+  - malware.hollowgraph
+  - framework.cavern

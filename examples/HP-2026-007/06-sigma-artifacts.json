@@ -1,0 +1,58 @@
+[
+  {
+    "technique_id": "T1059.006",
+    "title": "pythonw.exe Execution with LICENSE.txt Argument (Starland Loader)",
+    "path": "sigma/T1059.006_pythonw_license_txt.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1053.005",
+    "title": "Scheduled Task Named PythonLauncher- (Starland Persistence)",
+    "path": "sigma/T1053.005_pythonlauncher_scheduled_task.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1071.001",
+    "title": "Network Connection to UAT-11795 C2 Domains",
+    "path": "sigma/T1071.001_uat11795_c2_domains.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1059.001",
+    "title": "PowerShell WLDR Agent Mutex or RunspacePool Patterns",
+    "path": "sigma/T1059.001_wldr_mutex_runspace.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1547.001",
+    "title": "HKCU Run Key MyApp Pointing to mshta.exe",
+    "path": "sigma/T1547.001_runkey_myapp_mshta.yml",
+    "level": "medium",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1204.002",
+    "title": "Execution of Known Trojanized Installer Names",
+    "path": "sigma/T1204.002_trojanized_installers.yml",
+    "level": "medium",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1102.002",
+    "title": "Telegram Bot API Traffic to Known UAT-11795 Bots",
+    "path": "sigma/T1102.002_telegram_uat11795_bots.yml",
+    "level": "medium",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1497.001",
+    "title": "Sandbox Evasion Checks for Known Analysis Hostnames/Users",
+    "path": "sigma/T1497.001_sandbox_evasion_checks.yml",
+    "level": "low",
+    "status": "candidate"
+  }
+]

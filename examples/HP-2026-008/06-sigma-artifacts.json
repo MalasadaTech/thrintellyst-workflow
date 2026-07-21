@@ -1,0 +1,44 @@
+[
+  {
+    "technique_id": "T1204.002",
+    "title": "ClickFix PowerShell Download Cradle for TELEPUZ/VIDAR",
+    "path": "sigma/T1204.002_clickfix_telepuz.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1218.011",
+    "title": "rundll32 Loading TELEPUZ-like DLL from Masqueraded Paths",
+    "path": "sigma/T1218.011_rundll32_telepuz_paths.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1543.003",
+    "title": "Creation of CipherAllocator Service (TELEPUZ Persistence)",
+    "path": "sigma/T1543.003_cipherallocator_service.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1071.001",
+    "title": "WebSocket C2 to /cdn/health?sid= (TELEPUZ)",
+    "path": "sigma/T1071.001_telepuz_websocket_c2.yml",
+    "level": "high",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1027",
+    "title": "TELEPUZ Known Sample Hashes",
+    "path": "sigma/T1027_telepuz_hashes.yml",
+    "level": "critical",
+    "status": "candidate"
+  },
+  {
+    "technique_id": "T1036.005",
+    "title": "DLL Creation in TELEPUZ Masquerade Paths",
+    "path": "sigma/T1036.005_telepuz_masquerade_paths.yml",
+    "level": "medium",
+    "status": "candidate"
+  }
+]

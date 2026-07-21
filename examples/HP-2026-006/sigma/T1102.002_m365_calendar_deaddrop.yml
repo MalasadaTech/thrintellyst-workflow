@@ -1,0 +1,34 @@
+title: Calendar Event Creation Dated 2050-05-13 with File Attachments
+id: 2b3c4d5e-6f70-8901-bcde-f12345678901
+status: experimental
+description: Detects creation or update of Microsoft 365 calendar events dated 2050-05-13 that include File{n}.txt attachments, matching HOLLOWGRAPH dead-drop behavior.
+references:
+  - https://www.group-ib.com/blog/hollowgraph-microsoft-365/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  product: office365
+  service: audit
+detection:
+  selection_op:
+    Operation|contains:
+      - 'Create'
+      - 'Update'
+      - 'New-CalendarEvent'
+  selection_date:
+    - Start|contains: '2050-05-13'
+    - End|contains: '2050-05-13'
+    - StartDateTime|contains: '2050-05-13'
+  selection_attach:
+    - AttachmentName|re: 'File[0-9]+\.txt'
+    - ObjectId|contains: 'attachments'
+  condition: selection_op and selection_date and selection_attach
+falsepositives:
+  - Extremely rare legitimate use of 2050 calendar dates with .txt attachments
+level: high
+tags:
+  - attack.command_and_control
+  - attack.t1102.002
+  - attack.t1567.002
+  - malware.hollowgraph
+  - framework.cavern

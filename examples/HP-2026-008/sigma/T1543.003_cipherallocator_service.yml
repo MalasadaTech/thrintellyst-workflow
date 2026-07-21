@@ -1,0 +1,23 @@
+title: Creation of CipherAllocator Service (TELEPUZ Persistence)
+id: telepuz-1543-003-001
+status: experimental
+description: Detects creation of the Windows service named CipherAllocator used by TELEPUZ for persistence.
+references:
+  - https://www.elastic.co/security-labs/telepuz-maas-malware-clickfix
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    EventID: 7045
+    ServiceName: 'CipherAllocator'
+  condition: selection
+falsepositives:
+  - None expected
+level: high
+tags:
+  - attack.persistence
+  - attack.t1543.003
+  - malware.telepuz

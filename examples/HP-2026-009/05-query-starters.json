@@ -1,0 +1,102 @@
+[
+  {
+    "technique_id": "T1566.002",
+    "starters": [
+      {
+        "description": "Web requests or proxy logs containing the durable eCard fingerprint string or BlueMountain-impersonating pages.",
+        "logic": "http_logs OR proxy where response_body CONTAINS \"Your exclusive eCard will download automatically in 3 seconds\" OR url CONTAINS \"bluemountain\" AND (url CONTAINS \"ecard\" OR url CONTAINS \"invite\")",
+        "data_sources_hint": ["http_logs", "email_or_chat_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1204.002",
+    "starters": [
+      {
+        "description": "Execution of seasonal/Adobe/SSA/RSVP named binaries or scripts shortly after download.",
+        "logic": "process_creation where process_name IN (\"New-year-Invite2026.exe\", \"Valentine_IV.exe\", \"Rsvp Invitation.bat\", \"Vip_Access_2026.vbs\") OR file_name CONTAINS \"Invite2026\" OR file_name CONTAINS \"adobeeinstaller\"",
+        "data_sources_hint": ["process_creation", "file_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1059.001",
+    "starters": [
+      {
+        "description": "PowerShell -Verb RunAs relaunching a BAT/VBS script in an elevation context.",
+        "logic": "process_creation where process_name == \"powershell.exe\" AND command_line CONTAINS \"-Verb RunAs\" AND (command_line CONTAINS \".bat\" OR command_line CONTAINS \".vbs\" OR parent_process_name CONTAINS \"cmd\")",
+        "data_sources_hint": ["process_creation", "command_line"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1059.005",
+    "starters": [
+      {
+        "description": "wscript/cscript executing VBS that performs elevation or downloads from r2.dev / screenconnect.com.",
+        "logic": "process_creation where process_name IN (\"wscript.exe\", \"cscript.exe\") AND (command_line CONTAINS \"ShellExecute\" OR command_line CONTAINS \"runas\" OR command_line CONTAINS \"r2.dev\" OR command_line CONTAINS \"screenconnect\")",
+        "data_sources_hint": ["process_creation", "command_line"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1218.007",
+    "starters": [
+      {
+        "description": "msiexec installing MSI from Temp with Adobe-masquerading name or silent flags after eCard activity.",
+        "logic": "process_creation where process_name == \"msiexec.exe\" AND command_line CONTAINS \"/qn\" AND (command_line CONTAINS \"adobeeinstaller\" OR command_line CONTAINS \"Temp\" AND command_line CONTAINS \".msi\")",
+        "data_sources_hint": ["process_creation", "command_line"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1105",
+    "starters": [
+      {
+        "description": "Downloads from westseattlehc.screenconnect.com or the known r2.dev LogMeIn staging path.",
+        "logic": "network_flow OR dns OR http_logs where destination_domain == \"westseattlehc.screenconnect.com\" OR url CONTAINS \"LogMeInResolve_Unattended\" OR destination_domain ENDS_WITH \"r2.dev\" AND url CONTAINS \"LogMeIn\"",
+        "data_sources_hint": ["network_flow", "dns", "http_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1036.005",
+    "starters": [
+      {
+        "description": "File creation of MSI/EXE/VBS with Adobe, SSA, seasonal, or RSVP names in Downloads or Temp.",
+        "logic": "file_creation where (file_name CONTAINS \"adobe\" OR file_name CONTAINS \"SSA-\" OR file_name CONTAINS \"Invite\" OR file_name CONTAINS \"Rsvp\" OR file_name CONTAINS \"Valentine\" OR file_name CONTAINS \"EASTER\" OR file_name CONTAINS \"SPRING\") AND (file_path CONTAINS \"Downloads\" OR file_path CONTAINS \"Temp\")",
+        "data_sources_hint": ["file_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1078",
+    "starters": [
+      {
+        "description": "Unexpected installation or network connection of ScreenConnect, LogMeIn Resolve, Kaseya, or O&O Syspectr clients on non-IT endpoints.",
+        "logic": "process_creation OR network_flow where (process_name CONTAINS \"ScreenConnect\" OR process_name CONTAINS \"LogMeIn\" OR process_name CONTAINS \"Kaseya\" OR process_name CONTAINS \"Syspectr\") AND user NOT IN it_admin_group",
+        "data_sources_hint": ["process_creation", "network_flow", "service_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1548.002",
+    "starters": [
+      {
+        "description": "UAC elevation events tied to seasonal/eCard named scripts.",
+        "logic": "process_creation where (command_line CONTAINS \"-Verb RunAs\" OR command_line CONTAINS \"ShellExecute\" AND command_line CONTAINS \"runas\") AND (parent_command_line CONTAINS \"Invite\" OR parent_command_line CONTAINS \"Rsvp\" OR parent_command_line CONTAINS \"eCard\")",
+        "data_sources_hint": ["process_creation", "command_line"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1071.001",
+    "starters": [
+      {
+        "description": "Outbound connections to api.ipify.org or ipapi.co from browser processes on eCard landing pages, followed by POST to report.php.",
+        "logic": "network_flow OR http_logs where (destination_domain IN (\"api.ipify.org\", \"ipapi.co\") OR url CONTAINS \"report.php\") AND process_name IN browser_processes",
+        "data_sources_hint": ["network_flow", "http_logs"]
+      }
+    ]
+  }
+]

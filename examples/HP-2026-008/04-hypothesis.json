@@ -1,0 +1,4 @@
+{
+  "hypothesis": "If TELEPUZ activity is present, we should observe ClickFix-style PowerShell download cradles (often from memshowblob.forum or similar) followed by VIDAR execution, rundll32 loading of DLLs from suspicious %ProgramData%/%AppData% printer-like paths, creation of the CipherAllocator service or cfgmgr_mtx mutex, and WebSocket connections to /cdn/health?sid= endpoints on rotating C2 domains, frequently accompanied by module downloads for stealer/keylogger/webinject functionality.",
+  "style": "hunt"
+}

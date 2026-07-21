@@ -1,0 +1,10 @@
+{
+  "pass": true,
+  "gaps": [],
+  "warnings": [
+    "Several detections rely on Microsoft Graph activity logs or M365 Unified Audit Log fields that vary by tenant configuration and licensing; localization required.",
+    "Client ID / Tenant ID / Client Secret values are redacted in the source; only domain, file name, calendar date patterns and hashes are fully actionable from public reporting.",
+    "NativeAOT compilation reduces traditional .NET managed-code telemetry; prioritize Graph API, DNS and logAzure.txt indicators.",
+    "Correlation rules (token acquisition → calendar activity) require multi-source joins that may need SIEM-specific implementation."
+  ]
+}

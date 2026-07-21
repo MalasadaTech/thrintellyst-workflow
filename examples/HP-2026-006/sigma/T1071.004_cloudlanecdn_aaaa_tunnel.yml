@@ -1,0 +1,28 @@
+title: DNS Tunneling via AAAA Queries to cloudlanecdn.com
+id: 3c4d5e6f-7081-9012-cdef-123456789012
+status: experimental
+description: Detects IPv6 AAAA DNS queries to cloudlanecdn.com, especially those with .p. or .q. subdomain patterns used by HOLLOWGRAPH for credential-refresh tunneling.
+references:
+  - https://www.group-ib.com/blog/hollowgraph-microsoft-365/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  category: dns
+detection:
+  selection_domain:
+    query|endswith: 'cloudlanecdn.com'
+  selection_tunnel:
+    query|contains:
+      - '.p.cloudlanecdn.com'
+      - '.q.cloudlanecdn.com'
+  selection_type:
+    record_type: 'AAAA'
+  condition: selection_domain and (selection_tunnel or selection_type)
+falsepositives:
+  - None expected (domain is campaign-specific)
+level: high
+tags:
+  - attack.command_and_control
+  - attack.t1071.004
+  - malware.hollowgraph
+  - framework.cavern

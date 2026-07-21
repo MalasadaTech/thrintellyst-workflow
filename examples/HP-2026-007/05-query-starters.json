@@ -1,0 +1,172 @@
+[
+  {
+    "technique_id": "T1204.002",
+    "starters": [
+      {
+        "description": "Execution of known trojanized installer names or mshta.exe launching remote HTAs in a ClickFix context.",
+        "logic": "process_creation where (process_name IN (\"MobaXterm_v26.1.exe\", \"WebEx_Client.exe\", \"dbeaver-ce-windows-x86_64.exe\", \"FaceitInstaller_x64.exe\") OR (process_name == \"mshta.exe\" AND command_line CONTAINS \"http\" AND parent_process_name IN (\"explorer.exe\", \"cmd.exe\", \"powershell.exe\")))",
+        "data_sources_hint": ["process_creation", "command_line"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1059.007",
+    "starters": [
+      {
+        "description": "mshta.exe with network or HTA arguments followed by batch or installer activity.",
+        "logic": "process_creation where process_name == \"mshta.exe\" AND (command_line CONTAINS \".hta\" OR command_line CONTAINS \"http\")",
+        "data_sources_hint": ["process_creation", "command_line", "network_flow"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1059.006",
+    "starters": [
+      {
+        "description": "pythonw.exe launched with LICENSE.txt argument (Starland loader pattern).",
+        "logic": "process_creation where process_name == \"pythonw.exe\" AND command_line CONTAINS \"LICENSE.txt\"",
+        "data_sources_hint": ["process_creation", "command_line"]
+      },
+      {
+        "description": "pythonw.exe or python.exe performing process injection API calls or network beacons shortly after launch.",
+        "logic": "process_creation where process_name IN (\"pythonw.exe\", \"python.exe\") AND (module_load CONTAINS \"kernel32\" AND api_call IN (\"VirtualAllocEx\", \"WriteProcessMemory\", \"QueueUserAPC\"))",
+        "data_sources_hint": ["process_creation", "module_load", "edr_process"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1059.001",
+    "starters": [
+      {
+        "description": "PowerShell with RunspacePool or encrypted beacon patterns associated with WLDR.",
+        "logic": "script_block_logging OR process_creation where process_name == \"powershell.exe\" AND (script_block CONTAINS \"RunspacePool\" OR script_block CONTAINS \"AES\" AND script_block CONTAINS \"PBKDF2\" OR command_line CONTAINS \"odg5t8mvssvh\")",
+        "data_sources_hint": ["script_block_logging", "process_creation", "command_line"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1547.001",
+    "starters": [
+      {
+        "description": "HKCU Run key “MyApp” pointing to mshta.exe, or Startup LNK targeting pythonw.exe LICENSE.txt.",
+        "logic": "registry where registry_path CONTAINS \"CurrentVersion\\\\Run\" AND registry_value_name == \"MyApp\" AND registry_value_data CONTAINS \"mshta\" OR file_creation where file_path CONTAINS \"Startup\" AND file_name ENDS_WITH \".lnk\" AND (content CONTAINS \"pythonw.exe\" AND content CONTAINS \"LICENSE.txt\")",
+        "data_sources_hint": ["registry", "file_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1053.005",
+    "starters": [
+      {
+        "description": "Scheduled task creation with name matching PythonLauncher- followed by 3 characters.",
+        "logic": "scheduled_task where task_name MATCHES \"PythonLauncher-.{3}\" OR (task_name CONTAINS \"PythonLauncher\" AND command CONTAINS \"pythonw\")",
+        "data_sources_hint": ["scheduled_task", "process_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1071.001",
+    "starters": [
+      {
+        "description": "HTTP(S) connections to campaign C2 domains, especially HWID-style path components or /feed/ /alpha/ /starlandfox paths.",
+        "logic": "network_flow OR dns OR http_logs where destination_domain IN (\"eorthopaedics.com\", \"sastoro.com\", \"web-devtools.com\", \"zynaris.io\", \"windowscreenrepairnearme.com\", \"aipythondevs.com\") OR url_path CONTAINS \"/feed/\" OR url_path CONTAINS \"/alpha/\" OR url_path CONTAINS \"/starlandfox\" OR url_path CONTAINS \"/x32remka\"",
+        "data_sources_hint": ["network_flow", "dns", "http_logs"]
+      },
+      {
+        "description": "JSON-RPC eth_call traffic to polygon-rpc.com targeting the known contract address.",
+        "logic": "http_logs OR network_flow where destination_domain == \"polygon-rpc.com\" AND (request_body CONTAINS \"0x6ae382ed2154cc84c6672e4e908cd2c69c1b35ba\" OR request_body CONTAINS \"eth_call\")",
+        "data_sources_hint": ["http_logs", "network_flow"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1102.002",
+    "starters": [
+      {
+        "description": "Connections or API calls to Telegram Bot API involving the known bot IDs.",
+        "logic": "network_flow OR http_logs where (destination_domain CONTAINS \"api.telegram.org\" OR destination_domain CONTAINS \"telegram.org\") AND (url CONTAINS \"8384531459\" OR url CONTAINS \"7993597060\" OR request_body CONTAINS \"skuefq_bot\" OR request_body CONTAINS \"komandastuk_bot\")",
+        "data_sources_hint": ["network_flow", "http_logs"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1555.003",
+    "starters": [
+      {
+        "description": "Non-browser processes (especially .NET or pythonw) accessing browser Login Data / Cookies paths.",
+        "logic": "file_access where (file_path CONTAINS \"Login Data\" OR file_path CONTAINS \"Cookies\" OR file_path CONTAINS \"Web Data\") AND process_name NOT IN (\"chrome.exe\", \"msedge.exe\", \"firefox.exe\", \"brave.exe\") AND process_name IN (\"pythonw.exe\", \"python.exe\", \"*.exe\")",
+        "data_sources_hint": ["file_creation", "edr_process", "browser_history_artifacts"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1005",
+    "starters": [
+      {
+        "description": "Enumeration of cryptocurrency wallet directories or browser extension paths by pythonw.exe or unknown processes.",
+        "logic": "file_access where process_name IN (\"pythonw.exe\", \"python.exe\") AND (file_path CONTAINS \"wallet\" OR file_path CONTAINS \"MetaMask\" OR file_path CONTAINS \"Electrum\" OR file_path CONTAINS \"Exodus\" OR file_path CONTAINS \"Local Extension Settings\")",
+        "data_sources_hint": ["file_creation", "edr_process"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1620",
+    "starters": [
+      {
+        "description": "pythonw.exe or powershell.exe performing VirtualAllocEx / WriteProcessMemory / QueueUserAPC without corresponding disk writes of the payload.",
+        "logic": "process_creation OR api_call where process_name IN (\"pythonw.exe\", \"powershell.exe\") AND api_call IN (\"VirtualAllocEx\", \"WriteProcessMemory\", \"QueueUserAPC\", \"CreateRemoteThread\") AND no subsequent file_creation of .exe/.dll in same process tree",
+        "data_sources_hint": ["edr_process", "module_load", "process_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1027",
+    "starters": [
+      {
+        "description": "Presence of LICENSE.txt that is actually a Python bytecode or high-entropy file executed by pythonw.exe.",
+        "logic": "file_creation where file_name == \"LICENSE.txt\" AND (file_path CONTAINS \"Temp\" OR parent_process_name CONTAINS \"nsis\" OR subsequent process_creation of pythonw.exe with that argument)",
+        "data_sources_hint": ["file_creation", "process_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1573.001",
+    "starters": [
+      {
+        "description": "PowerShell processes generating high-entropy HTTPS traffic on short intervals consistent with AES-encrypted beaconing.",
+        "logic": "network_flow where process_name == \"powershell.exe\" AND destination_port == 443 AND (bytes_out > 200 AND bytes_out < 2000) GROUP BY src_ip, dest_ip HAVING count() > 5 within 2m",
+        "data_sources_hint": ["network_flow", "process_creation"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1055",
+    "starters": [
+      {
+        "description": "Process injection APIs called from pythonw.exe parent.",
+        "logic": "api_call OR edr_process where source_process_name == \"pythonw.exe\" AND api_call IN (\"VirtualAllocEx\", \"WriteProcessMemory\", \"CreateRemoteThread\", \"QueueUserAPC\")",
+        "data_sources_hint": ["edr_process", "module_load"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1036.005",
+    "starters": [
+      {
+        "description": "pythonw.exe command line containing LICENSE.txt or scheduled task / LNK masquerading as Python launcher.",
+        "logic": "process_creation where process_name == \"pythonw.exe\" AND command_line CONTAINS \"LICENSE\" OR scheduled_task where task_name CONTAINS \"PythonLauncher\"",
+        "data_sources_hint": ["process_creation", "command_line", "scheduled_task"]
+      }
+    ]
+  },
+  {
+    "technique_id": "T1497.001",
+    "starters": [
+      {
+        "description": "Processes checking for sandbox usernames or hostnames (WDAGUtilityAccount, Cuckoo, Any.Run, etc.) via WMI or environment queries.",
+        "logic": "process_creation OR script_block_logging where (command_line CONTAINS \"WDAGUtilityAccount\" OR command_line CONTAINS \"Cuckoo\" OR command_line CONTAINS \"Any.Run\" OR command_line CONTAINS \"Joe Sandbox\" OR command_line CONTAINS \"Hybrid Analysis\")",
+        "data_sources_hint": ["process_creation", "command_line", "script_block_logging"]
+      }
+    ]
+  }
+]

@@ -1,0 +1,78 @@
+{
+  "behavioral_observables": [
+    {
+      "technique_id": "T1566.002",
+      "observable": "Phishing emails or poisoned search results leading to BlueMountain-impersonating pages that display the exact string “Your exclusive eCard will download automatically in 3 seconds.” and auto-download payloads after a 3-second setTimeout.",
+      "source_context": "pages impersonating BlueMountain ... “Your exclusive eCard will download automatically in 3 seconds.” ... appears verbatim on 959 domains"
+    },
+    {
+      "technique_id": "T1204.002",
+      "observable": "User double-clicks an auto-downloaded file named after seasonal events, Adobe, SSA, RSVP, or business documents (e.g., New-year-Invite2026.exe, adobeeinstaller.msi, Rsvp Invitation.bat, Vip_Access_2026.vbs).",
+      "source_context": "instructs the victim to “double-click to launch the e-Card” ... representative filenames"
+    },
+    {
+      "technique_id": "T1059.001",
+      "observable": "PowerShell invoked with -Verb RunAs to re-launch a BAT/VBS script elevated, or hidden PowerShell creating C:\\Temp and staging RMM installers.",
+      "source_context": "uses PowerShell to spawn a new instance of the current script with -Verb RunAs ... hidden PowerShell instance"
+    },
+    {
+      "technique_id": "T1059.005",
+      "observable": "VBScript (obfuscated via hex+Base64+ExecuteGlobal or plain) performing elevation and downloading RMM MSI/EXE.",
+      "source_context": "obfuscated VBScript file wrapped in a VBS-to-EXE compiler ... non-obfuscated VBS variant"
+    },
+    {
+      "technique_id": "T1218.007",
+      "observable": "msiexec /i ... /qn installing an MSI saved under C:\\Windows\\Temp\\adobeeinstaller.msi or similar Adobe-masquerading name that is actually LogMeIn Resolve or ScreenConnect.",
+      "source_context": "msiexec /i \"C:\\Windows\\Temp\\adobeeinstaller.msi\" /qn /norestart"
+    },
+    {
+      "technique_id": "T1105",
+      "observable": "Outbound downloads of RMM installers from westseattlehc.screenconnect.com or pub-80959acc7e1349d797b303af25aad569.r2.dev (and similar staging).",
+      "source_context": "westseattlehc[.]screenconnect[.]com ... pub-80959acc7e1349d797b303af25aad569.r2[.]dev/LogMeInResolve_Unattended[.]msi"
+    },
+    {
+      "technique_id": "T1036.005",
+      "observable": "Payload filenames and temporary paths that impersonate Adobe, Social Security, seasonal invites, or business documents while delivering RMM clients.",
+      "source_context": "adobeeinstaller.msi ... SSA-2025-96420.msi ... New-year-Invite2026.exe ... Rsvp Invitation.bat"
+    },
+    {
+      "technique_id": "T1078",
+      "observable": "Installation and outbound connection of legitimate RMM clients (ScreenConnect, LogMeIn Resolve, Kaseya, O&O Syspectr) from non-IT managed endpoints, often with session names such as RsvpInvitation.",
+      "source_context": "abuse of commercial Remote Monitoring and Management (RMM) tools ... sessions labeled RsvpInvitation"
+    },
+    {
+      "technique_id": "T1548.002",
+      "observable": "UAC consent prompts triggered by PowerShell -Verb RunAs or VBS ShellExecute “runas” in the context of an eCard/RSVP/seasonal script.",
+      "source_context": "triggering Windows User Account Control (UAC) ... Application.ShellExecute with “runas”"
+    },
+    {
+      "technique_id": "T1071.001",
+      "observable": "Landing-page JavaScript calling api.ipify.org and ipapi.co then POSTing visitor telemetry (ip, city, country, os, browser) to report.php before payload delivery.",
+      "source_context": "sendReport() function ... api.ipify.org ... ipapi.co ... POSTs the results as JSON to ./report.php"
+    }
+  ],
+  "data_sources": [
+    "process_creation",
+    "command_line",
+    "file_creation",
+    "network_flow",
+    "dns",
+    "http_logs",
+    "email_or_chat_logs",
+    "registry",
+    "service_creation",
+    "edr_process"
+  ],
+  "asset_classes": [
+    "windows_endpoints",
+    "macos_endpoints",
+    "user_workstations",
+    "email_systems"
+  ],
+  "affected_products": null,
+  "adversary_context": "SeasonalInvite is a volume phishing operation active since at least January 2026 that abuses legitimate commercial RMM tools instead of traditional malware. Lures are calendar-tied (New Year, Valentine’s, Easter, Spring, tax season, SSA). Delivery pages show LLM-assisted coding patterns and collect visitor telemetry even without successful infection. TDS with thousands of gate pages filters scanners. Goal is persistent remote access via trusted RMM clients.",
+  "extrapolation_flags": [
+    "Full list of 959 domains and 2,658 TDS pages not enumerated in public reporting; fingerprint string and RMM behaviors are primary durable indicators.",
+    "Exact Kaseya and O&O Syspectr delivery variants less detailed than ScreenConnect/LogMeIn in the extracted content."
+  ]
+}

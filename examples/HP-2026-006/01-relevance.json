@@ -1,0 +1,18 @@
+{
+  "produce_package": true,
+  "primary_audience": "both",
+  "rationale": "HOLLOWGRAPH presents highly actionable, novel post-compromise TTPs abusing Microsoft Graph API and M365 calendars as a dead-drop C2 channel, plus DNS tunneling for credential refresh. These behaviors are directly relevant to any organization using Microsoft 365 / Entra ID (client-credentials apps, calendar, Graph API). Observable artifacts (logAzure.txt, 2050-dated events, File{n}.txt attachments, cloudlanecdn.com AAAA queries) enable both hunting and detection engineering. No narrow CVE/product version scoping; broadly applicable to M365 tenants.",
+  "key_ttps_present": [
+    "T1071.001 Application Layer Protocol: Web Protocols (Microsoft Graph API)",
+    "T1071.004 Application Layer Protocol: DNS (IPv6 AAAA tunneling)",
+    "T1102.002 Web Service: Bidirectional Communication (calendar dead-drop)",
+    "T1567.002 Exfiltration Over Web Service (Graph attachments)",
+    "T1552.001 Unsecured Credentials: Credentials In Files (logAzure.txt)",
+    "T1550.001 Use Alternate Authentication Material: Application Access Token",
+    "T1027 Obfuscated Files or Information (encrypted attachments + hybrid crypto)",
+    "T1041 Exfiltration Over C2 Channel",
+    "T1059.003 / .NET execution (NativeAOT DLL)"
+  ],
+  "product_scoped": true,
+  "matching_products": ["Microsoft 365", "Microsoft Entra ID (Azure AD)", "Microsoft Graph API"]
+}

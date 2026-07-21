@@ -1,0 +1,32 @@
+title: Graph API Attachment Upload of File{n}.txt to Calendar Events
+id: 5e6f7081-9203-1234-efab-345678901234
+status: experimental
+description: Detects Microsoft Graph API POST requests that upload attachments named File{n}.txt (application/octet-stream) to calendar events, consistent with HOLLOWGRAPH exfiltration.
+references:
+  - https://www.group-ib.com/blog/hollowgraph-microsoft-365/
+author: CTI Hunt Package Pipeline
+date: 2026/07/20
+logsource:
+  product: azure
+  service: activitylogs
+detection:
+  selection:
+    RequestMethod: 'POST'
+    RequestUri|contains: '/attachments'
+    RequestUri|contains: '/events/'
+  selection_name:
+    # Body or parameter inspection (field names vary)
+    Contents|contains:
+      - 'File'
+      - '.txt'
+      - 'application/octet-stream'
+  condition: selection and selection_name
+falsepositives:
+  - Legitimate applications that attach numbered .txt files to calendar events via Graph (rare)
+level: high
+tags:
+  - attack.exfiltration
+  - attack.t1567.002
+  - attack.t1041
+  - malware.hollowgraph
+  - framework.cavern

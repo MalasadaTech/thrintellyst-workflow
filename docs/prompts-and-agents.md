@@ -2,20 +2,21 @@
 
 ## Purpose
 
-Define discrete, reviewable prompts and agent roles that assist a CTI analyst in producing schema-compliant packages according to the [workflow](workflow.md).
+Define discrete, reviewable prompts and agent roles that assist a CTI analyst in producing schema-compliant packages **and companion Sigma sidecars** according to the [workflow](workflow.md).
 
-**Runnable implementations:** [../agents/](../agents/README.md) (one file per agent, `01`–`07`). This document is the design authority; keep agent files in sync when specs change.
+**Runnable implementations:** [../agents/](../agents/README.md) (one file per agent, `01`–`08`). This document is the design authority; keep agent files in sync when specs change.
 
 **Core principle (Tsamis)**: Process and common languages first. AI accelerates translation and drafting only after the schema and workflow exist. Humans retain ownership of relevance, quality, and operational outcomes.
 
 ## Design rules
 
-1. Every agent emits structured output that maps to schema fields.
-2. No agent produces finished detection rules or executes hunts.
+1. Every agent emits structured output that maps to schema fields or sidecar files.
+2. No agent produces **production** (org-deployed) detection rules or executes hunts. Sigma outputs are **candidates**.
 3. **Hard human gates** (non-negotiable): after Relevance, after Package Assembler (draft), and after QA Checker (before handoff).
-4. **Soft review** on intermediate agents (TTP Extractor through Query Starter) means optional spot-check—not a required approval gate.
+4. **Soft review** on intermediate agents means optional spot-check—not a required approval gate.
 5. Prompts are written to be model-agnostic and portable.
 6. Prefer one focused agent per major workflow step (or tightly coupled sub-step).
+7. **Length:** short query starters in the package; **full Sigma YAML only in `sigma/`**—never inlined into package Markdown.
 
 ## Agent overview
 
@@ -25,9 +26,10 @@ Define discrete, reviewable prompts and agent roles that assist a CTI analyst in
 | **TTP Extractor** | 3. Extract | ATT&CK techniques + raw behavioral notes | Soft (optional) |
 | **Observables & Context Builder** | 3–4 | `behavioral_observables`, `data_sources`, `adversary_context`, `asset_classes`, `affected_products` | Soft (optional) |
 | **Hypothesis Drafter** | 4. Draft | `hypothesis` (hunt-style or DE-style) | Soft (optional) |
-| **Query Starter Generator** | 4. Draft | `suggested_query_logic` (≥1 per technique, **required**) | Soft (optional) |
-| **Package Assembler** | 4. Draft | Full draft package (JSON or Markdown) | **Hard gate** |
-| **QA Checker** | 5. QA | Pass/fail against schema + quality criteria + gap list | **Hard gate** |
+| **Query Starter Generator** | 4. Draft | Short `suggested_query_logic` (≥1 per technique) | Soft (optional) |
+| **Sigma Generator** | 4. Draft | `sigma/*.yml` + `sigma_artifacts` index | Soft (optional) |
+| **Package Assembler** | 4–5 | Lean draft package (Markdown); Sigma **index only** | **Hard gate** |
+| **QA Checker** | 6. QA | Pass/fail for package + `sigma/` | **Hard gate** |
 
 ## Agent specifications
 
@@ -156,15 +158,16 @@ Output JSON:
 
 ### 5. Query Starter Generator
 
-**Goal**: Produce **at least one** suggested query logic starter per ATT&CK technique (**required** by schema).
+**Goal**: Produce **at least one short** suggested query logic starter per ATT&CK technique for the **package body** (human-scannable). Full Sigma files are agent 6’s job.
 
 **System / role prompt**:
 ```
-You are a detection-as-code assistant. For each provided ATT&CK technique and its behavioral_observables:
-- Draft 1+ starting-point query patterns or Sigma-style logic skeletons.
-- Prefer portable expressions (Sigma YAML fragments, pseudocode, or common SIEM patterns).
+You are a detection logic sketch assistant. For each provided ATT&CK technique and its behavioral_observables:
+- Draft 1+ SHORT starting-point query patterns (pseudocode or compact SIEM-agnostic patterns).
+- Keep each starter scannable: a few lines of logic, not multi-page YAML and not a full Sigma document.
+- Full Sigma rule files are OUT OF SCOPE for this agent.
 - These are NOT production-ready rules. Label them clearly as starters.
-- You MUST produce at least one starter per technique (schema required).
+- You MUST produce at least one short starter per technique (schema required).
 
 Align data_sources_hint with the package-level data_sources list when provided.
 
@@ -174,7 +177,7 @@ Output JSON array of:
   "starters": [
     {
       "description": "short purpose",
-      "logic": "Sigma-like or pseudocode query starter",
+      "logic": "compact pseudocode or short pattern (NOT full Sigma YAML)",
       "data_sources_hint": ["network_flow", "auth_logs", ...]
     }
   ]
@@ -183,63 +186,66 @@ Output JSON array of:
 
 ---
 
-### 6. Package Assembler
+### 6. Sigma Generator
 
-**Goal**: Combine all prior outputs into a single schema-compliant draft package.
+**Goal**: Produce the **`sigma/` sidecar**—candidate Sigma rules Hunt and DE will process—and a `sigma_artifacts` index for the package (paths only).
 
 **System / role prompt**:
 ```
-You are a package formatter. Assemble the provided structured inputs into a complete hunt/DE package that conforms to the thrintellyst schema (docs/schema.md).
+You are a Sigma detection author for CTI handoffs. Given ATT&CK techniques, behavioral observables, and data-source categories:
 
-Required fields must all be present, including:
-- id (use HP-YYYY-NNN placeholder if not supplied)
-- title
-- primary_audience
-- actor_or_campaign
-- hypothesis
-- attck_techniques
-- behavioral_observables
-- data_sources (from Observables & Context Builder; do not invent broad inventories)
-- suggested_query_logic (≥1 starter per technique)
-- source_citations
-- created / updated
+1. Write candidate Sigma rules (YAML) grounded in behavioral_observables—not generic technique templates.
+2. Prefer one rule file per technique (multiple files OK if distinct detection ideas).
+3. Each rule MUST include: title, id, status (experimental/draft—not production), logsource, detection, falsepositives, level, tags (attack.txxxx…), references when available.
+4. Do not invent behaviors unsupported by inputs.
+5. Label as candidates for localization.
 
-Use only supplied structured inputs. If a required field is missing from inputs, leave an explicit TODO marker rather than inventing content.
-Output as clean Markdown or JSON matching the schema field names exactly.
-Do not add finished detection rules or speculative content.
-If recommended_coas are included, keep them high-level hints only—not full response playbooks.
+Also produce:
+- File contents: sigma/<TECHNIQUE>_<short_slug>.yml
+- sigma/README.md index table
+- JSON sigma_artifacts: [{ technique_id, title, path, level, status }]
+
+If a technique cannot support a meaningful rule, use status "n/a" with reason—do not invent fake detections.
 ```
 
-**Human gate**: Analyst reviews the full draft, edits any field, and approves or returns for revision.
+**Runnable file:** [../agents/06-sigma-generator.md](../agents/06-sigma-generator.md)
 
 ---
 
-### 7. QA Checker
+### 7. Package Assembler
 
-**Goal**: Validate a draft package against the schema and quality criteria before handoff.
+**Goal**: Combine prior outputs into a **lean** schema-compliant draft package. Index Sigma; do not inline YAML.
 
 **System / role prompt**:
 ```
-You are a package quality reviewer. Check the provided package against:
-- All Required schema fields present and non-empty (including primary_audience, data_sources, suggested_query_logic)
-- Hypothesis present and style-appropriate to primary_audience
-- Behavioral observables describe HOW the TTP was observed + source context
-- At least one suggested query starter per technique (REQUIRED — fail if missing)
-- affected_products populated if the source is CVE/product-specific
-- Source citations present
-- Package is self-contained
-- No finished production rules
-- recommended_coas, if present, are high-level hints only
+You are a package formatter. Assemble structured inputs into a thrintellyst package (docs/schema.md).
 
-Output JSON:
-{
-  "pass": true/false,
-  "gaps": ["list of specific missing or weak items"],
-  "warnings": ["non-blocking notes"]
-}
+Required: id, title, primary_audience, actor_or_campaign, hypothesis, attck_techniques, behavioral_observables, data_sources, suggested_query_logic (SHORT), sigma_artifacts (index only), source_citations, created/updated.
+
+CRITICAL: Do NOT inline full Sigma YAML. Point to sigma/ and sigma/README.md.
+Do not claim production-ready detections.
 ```
 
-**Human gate**: Final approval or revision request before handoff.
+**Human gate**: Analyst reviews package draft and skims `sigma/` candidates.
+
+---
+
+### 8. QA Checker
+
+**Goal**: Validate package **and** `sigma/` before handoff.
+
+**System / role prompt**:
+```
+You are a package and Sigma-sidecar quality reviewer.
+
+Package: required fields; short starters per technique; sigma_artifacts present; no inlined Sigma YAML; self-contained understanding; no production claims.
+
+Sigma: paths resolve; prefer ≥1 rule per technique (or n/a+reason); candidate labeling; no production deployment claims.
+
+Output JSON: { "pass": true/false, "gaps": [], "warnings": [] }
+```
+
+**Human gate**: Final approve or revise before handoff of package + `sigma/`.
 
 ## Lightweight Orchestration Notes
 
@@ -248,66 +254,49 @@ Output JSON:
 ```
 Source + org-profile.md
         ↓
-1. Relevance Classifier  →  [HARD GATE: accept / override / reject]
+1. Relevance Classifier  →  [HARD GATE]
         ↓ (if produce_package = true)
 2. TTP Extractor
         ↓
-3. Observables & Context Builder  →  emits data_sources + observables + context
+3. Observables & Context Builder
         ↓
-4a. Hypothesis Drafter     4b. Query Starter Generator   ← can run in parallel
+4a. Hypothesis     4b. Query Starters (short)   ← parallel
         ↓______________________↓
-5. Package Assembler  →  [HARD GATE: review / edit draft]
+5. Sigma Generator  →  sigma/ + sigma_artifacts
         ↓
-6. QA Checker  →  [HARD GATE: approve / revise]
+6. Package Assembler  →  [HARD GATE]
         ↓
-   Handoff (Hunt and/or DE)
+7. QA Checker  →  [HARD GATE]
+        ↓
+   Handoff (package + sigma/ → Hunt and/or DE)
 ```
 
 ### Data passed between steps
 
 | From → To | What to pass |
 |-----------|--------------|
-| Human → Relevance | Full source (or key excerpts) + current org-profile.md |
-| Relevance → TTP Extractor | Source + confirmed audience decision |
-| TTP Extractor → Observables | Source + techniques JSON |
-| Observables → Hypothesis / Query | Source + techniques + observables/context JSON **including data_sources** |
-| All prior → Assembler | Every structured JSON output + source citations + primary_audience |
-| Assembler → QA | Full draft package |
-| QA → Human | Pass/fail + gap list |
-
-Keep payloads small. Prefer excerpts over full long reports after the Relevance step.
+| Human → Relevance | Source + org-profile |
+| Relevance → TTP | Source + confirmed audience |
+| TTP → Observables | Source + techniques |
+| Observables → Hypothesis / Query | Source + techniques + observables incl. data_sources |
+| Prior → Sigma | Techniques + observables + optional short starters + citation |
+| All → Assembler | JSON outputs + sigma_artifacts (paths) + sigma/ exists |
+| Assembler → QA | Draft package + sigma/ listing |
+| QA → Human | Pass/fail + gaps |
 
 ### Human gates (non-negotiable)
 
-1. **After Relevance** — Analyst confirms whether to proceed and the primary audience.
-2. **After Package Assembler** — Analyst reviews/edits the full draft.
-3. **After QA Checker** — Final approve or send back for revision.
-
-No agent may skip or auto-approve these gates. Soft-review steps may be spot-checked but are not approval gates.
-
-### Simple implementation patterns
-
-- **Manual / chat**: Run each prompt in sequence in a single conversation or notebook cells. Paste prior JSON as input.
-- **Light script**: A thin Python/Node orchestrator that calls the model for each agent, stores intermediate JSON, and pauses for human input at the hard gates.
-- **Checklist mode**: Even without automation, use the agent list as a human checklist while drafting packages.
-
-### Logging (recommended)
-
-For every run record:
-- Source citation / TLP
-- Relevance decision + any human override
-- Final package ID
-- QA gaps (if any) and resolution
-
-This supports later evaluation and continuous improvement of the prompts.
+1. **After Relevance** — proceed? primary audience?  
+2. **After Package Assembler** — review package + skim Sigma  
+3. **After QA Checker** — final approve handoff  
 
 ### Out of scope for orchestration
 
-- Automatic execution of queries or deployment of detections
-- Fully autonomous handoff without human approval
-- Persistent multi-tenant agent memory across unrelated intelligence items
+- Automatic execution of queries or deployment of detections  
+- Fully autonomous handoff without human approval  
+- Treating Sigma candidates as production rules  
 
 ## Next
 
-- Run the [agents](../agents/README.md) on a CTI report; save I/O under [examples](../examples/README.md)
-- Evaluation criteria for agent output quality
+- Run the [agents](../agents/README.md) on a CTI report; save I/O under [examples](../examples/README.md) (include `sigma/`)  
+- Evaluation criteria for agent output quality  

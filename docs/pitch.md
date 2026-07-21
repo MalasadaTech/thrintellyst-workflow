@@ -6,7 +6,7 @@ Cyber threat intelligence often dies in the handoff. Reports and blogs land in t
 
 **One-line promise:** a documented, agent-assisted workflow that turns ingested CTI into a schema-complete hunt package hunters and detection engineers can open and use immediately.
 
-**thrintellyst-workflow** is that promise in practice: an open definition of the **hunt package**, a step-by-step **CTI → package** process, and **runnable agents** that assist extraction, drafting, and quality checks—while humans keep ownership of relevance, quality, and handoff.
+**thrintellyst-workflow** is that promise in practice: an open definition of the **hunt package**, a companion **Sigma sidecar** (candidates for Hunt and DE to process), a step-by-step **CTI → package** process, and **runnable agents** that assist extraction, drafting, and quality checks—while humans keep ownership of relevance, quality, and handoff.
 
 A worked example ([examples/HP-2026-001](../examples/HP-2026-001/)) already shows the full pipeline on public CTI (TAG-150 / DinDoor / DenoRAT / NightshadeC2), from relevance decision through a QA-passed package.
 
@@ -58,18 +58,18 @@ Ingest → Relevance (org profile) → Extract & structure → Draft package →
 | [schema.md](schema.md) | What a hunt package must contain |
 | [workflow.md](workflow.md) | How CTI produces it |
 | [org-profile.md](org-profile.md) | Local products/assets for relevance (kept separate from packages) |
-| [agents/](../agents/README.md) | Runnable prompts for each step (01–07) |
-| [examples/](../examples/README.md) | Worked runs and final packages |
+| [agents/](../agents/README.md) | Runnable prompts for each step (01–08), including Sigma generation |
+| [examples/](../examples/README.md) | Worked runs, final packages, and `sigma/` sidecars |
 
 ### What a hunt package is
 
 Aligned with Analyst1’s **hunting package** concept and extended for this project:
 
-- **Is:** an intelligence-informed, structured handoff—hypothesis, ATT&CK techniques, behavioral observables (how TTPs were used), data sources, suggested query starters, context, citations.  
-- **Is not:** a finished production detection rule, a raw IOC feed item, or a full IR runbook.  
+- **Is:** an intelligence-informed, structured handoff—hypothesis, ATT&CK techniques, behavioral observables (how TTPs were used), data sources, **short** query starters, context, citations—plus an index to a companion **`sigma/`** rule bundle.  
+- **Is not:** a finished **production** detection rule, a raw IOC feed item, a full IR runbook, or a mega-document of inlined YAML.  
 - **Audience:** threat hunting, detection engineering, or **both** (project extension of the classic CTI↔hunt product).
 
-Recipients should begin environment-specific work **without re-reading the original narrative report**.
+Recipients should begin environment-specific work **without re-reading the original narrative report**. Hunt and DE then **process** Sigma candidates (convert, test, tune) under their own workflows.
 
 ### How agents assist (without taking the wheel)
 
@@ -79,11 +79,12 @@ Recipients should begin environment-specific work **without re-reading the origi
 | 02 TTP Extractor | Canonical ATT&CK + source excerpts | Soft |
 | 03 Observables & Context | Behaviors, data sources, products, context | Soft |
 | 04 Hypothesis Drafter | Testable hypothesis (style by audience) | Soft |
-| 05 Query Starter Generator | ≥1 starter per technique (required) | Soft |
-| 06 Package Assembler | Schema-shaped draft | **Hard** |
-| 07 QA Checker | Pass/fail vs schema and quality bar | **Hard** |
+| 05 Query Starter Generator | ≥1 **short** starter per technique (in package) | Soft |
+| 06 Sigma Generator | Candidate rules → `sigma/` sidecar | Soft |
+| 07 Package Assembler | Lean schema draft + Sigma **index only** | **Hard** |
+| 08 QA Checker | Pass/fail for package **and** `sigma/` | **Hard** |
 
-No agent deploys detections or executes hunts. Hard gates cannot be skipped.
+No agent deploys production detections or executes hunts. Hard gates cannot be skipped.
 
 ---
 
@@ -109,7 +110,7 @@ CTI performs structured extraction once. `primary_audience` routes the same pack
 
 ### 4. A real quality bar
 
-Required fields include hypothesis, ATT&CK, behavioral observables with source context, data sources, **at least one suggested query starter per technique**, source citations, and primary audience. QA checks self-containment and rejects finished rules masquerading as starters.
+Required fields include hypothesis, ATT&CK, behavioral observables with source context, data sources, **at least one short query starter per technique**, a **`sigma_artifacts` index** (full rules in `sigma/`), source citations, and primary audience. QA checks the package and sidecar, and rejects production-deployment claims for pipeline outputs.
 
 ### 5. Portable and low lock-in
 
@@ -221,7 +222,7 @@ QA recorded honest warnings (e.g., no filled org-profile; capability vs observed
 
 Seams between intel, hunt, detection, and operations are where threats thrive. **thrintellyst-workflow** closes the CTI→Hunt/DE seam with a defined product, a repeatable process, and agent assistance under human control.
 
-**One-line promise, again:** a documented, agent-assisted workflow that turns ingested CTI into a schema-complete hunt package hunters and detection engineers can open and use immediately.
+**One-line promise, again:** a documented, agent-assisted workflow that turns ingested CTI into a schema-complete hunt package (with processable Sigma candidates) hunters and detection engineers can open and use immediately.
 
 ---
 

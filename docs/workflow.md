@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Step-by-step process a CTI analyst (or supervised agent) follows to turn ingested threat intelligence into a complete package that conforms to the [schema](schema.md).
+Step-by-step process a CTI analyst (or supervised agent) follows to turn ingested threat intelligence into a complete **release**: a schema-compliant hunt package **plus** a companion **Sigma sidecar** that Hunt and DE can process.
 
 **Produce a package when the intelligence has actionable TTPs *and* passes relevance** (Hunt-primary, DE-primary, or Both). Do not produce a full package for pure IOCs, no-TTP items, or content with no meaningful overlap to the [organization profile](org-profile.md)—route those elsewhere (e.g., IOC blocklists, vulnerability management).
 
-The primary audience may be Threat Hunting, Detection Engineering (DE), or both. Downstream execution of hunts or production of finished detection rules remains out of scope (see Tsamis for the fuller operational chain).
+The primary audience may be Threat Hunting, Detection Engineering (DE), or both. Downstream execution of hunts, conversion of Sigma to stack-specific content, and production deployment remain with Hunt/DE (see Tsamis for the fuller operational chain).
 
 Grounded in:
 - Tsamis structured intel-to-hunt handoff<sup>[[1]](sources.md#1-nick-tsamis--cyber-workforce-briefing-not-publicly-released)</sup>
@@ -16,7 +16,7 @@ Grounded in:
 ## High-level flow
 
 ```
-Ingest → Relevance → Extract & Structure → Draft Package → QA → Handoff
+Ingest → Relevance → Extract & Structure → Draft (starters + Sigma) → Assemble → QA → Handoff
 ```
 
 ## Steps
@@ -52,66 +52,86 @@ In all cases where a package is produced, the CTI analyst still performs the str
 - Adversary context and any confidence caveats
 **Output**: Structured notes or intermediate object. Narrative text is reduced to fields.
 
-### 4. Draft the package
-**Action**: Populate every Required schema field and as many Recommended fields as the source supports.  
-Key artifacts produced in this step:
-- **primary_audience** (`hunt` | `de` | `both`)
-- **Hypothesis** (required). Hunt-primary / both: strong “should/will” language. DE-primary: lighter “could” formulation is acceptable.
-- **Behavioral observables** that capture observed usage + source context for each TTP
-- **data_sources** (required) — rolled up from extraction / observables work
-- **Suggested query logic** starters (required; portable where possible; not finished rules). **At least one starter per ATT&CK technique**.
-- `affected_products` when the intel is product- or CVE-scoped
-- Optional high-level **recommended_coas** hints only—not full response playbooks
-**Output**: Draft package conforming to [schema.md](schema.md).
+### 4. Draft package content and Sigma candidates
+**Action**: Populate every Required schema field and as many Recommended fields as the source supports; generate companion Sigma files.
 
-### 5. Quality assurance
+Key artifacts:
+
+| Artifact | Requirement |
+|----------|-------------|
+| **primary_audience** | `hunt` \| `de` \| `both` |
+| **Hypothesis** | Hunt/both: strong “should/will”; DE-primary: “could” OK |
+| **Behavioral observables** | Observed usage + source context per TTP |
+| **data_sources** | Category-level rollup |
+| **Suggested query logic** | **Short** starters only (≥1 per technique)—not full YAML |
+| **Sigma sidecar** | Under `sigma/`; prefer ≥1 rule file per technique; package gets **index only** (`sigma_artifacts`) |
+| **affected_products** | When intel is product- or CVE-scoped |
+| **recommended_coas** | Optional high-level hints only |
+
+**Sigma notes:**
+- Rules are **candidates** for Hunt and DE to process (review, convert, test, tune)—not production deployments.  
+- Prefer one file per technique (or per distinct detection idea).  
+- Do not inline multi-page YAML into the hunt package Markdown.
+
+**Output**: Structured field content + `sigma/*.yml` (+ `sigma/README.md` index) ready to assemble.
+
+### 5. Assemble the release
+**Action**: Format the lean hunt package (`HP-YYYY-NNN.md`) with all Required fields and the **Detection artifacts (Sigma)** index pointing at `sigma/`.  
+**Output**: Draft package + sidecar folder conforming to [schema.md](schema.md).
+
+### 6. Quality assurance
 **Checklist** (must pass before handoff):
-- [ ] All Required fields present and non-empty
+- [ ] All Required package fields present and non-empty
 - [ ] `primary_audience` set
-- [ ] Hypothesis is present and appropriate to the primary audience (strong or “could” form)
+- [ ] Hypothesis present and appropriate to the primary audience
 - [ ] ATT&CK IDs are canonical
 - [ ] Behavioral observables describe *how* the TTP was observed, with source context
 - [ ] `data_sources` present (category-level OK)
-- [ ] At least one suggested query logic starter **per** technique (**required**)
+- [ ] At least one **short** suggested query starter **per** technique
+- [ ] `sigma_artifacts` index present; referenced files exist under `sigma/` (or documented N/A)
+- [ ] Prefer ≥1 Sigma file per technique; no full Sigma bodies inlined in package MD
+- [ ] Sigma rules labeled as candidates / needs-localization—not “production”
 - [ ] `affected_products` populated if source is CVE/product-specific
 - [ ] Source citations complete and traceable
-- [ ] Package is self-contained (recipient does not need the original PDF)
-- [ ] No finished detection rules masquerading as suggested logic
-- [ ] If `recommended_coas` present: high-level hints only, not full runbooks
+- [ ] Package is self-contained for understanding (recipient still opens `sigma/` for rules)
+- [ ] No finished production SIEM rules masquerading as starters or Sigma candidates
+- [ ] If `recommended_coas` present: high-level hints only
+
 **Action**: Revise or reject. Human review remains mandatory even when agents assist.
 
-### 6. Handoff
-**Action**: Deliver the package to the appropriate team(s) via the agreed channel (ticket, TIP object, shared repo, etc.).
-- Threat Hunting (hunt-primary or both)
-- Detection Engineering (DE-primary or both)
+### 7. Handoff
+**Action**: Deliver the **release** (package + `sigma/` sidecar) to the appropriate team(s).
+- Threat Hunting (hunt-primary or both) — process Sigma against historical data; refine; confirm/refute hypothesis  
+- Detection Engineering (DE-primary or both) — process Sigma into stack-specific candidates; tune; promote only after normal DE lifecycle  
 
-**Include**: Package ID, title, hypothesis summary, primary audience, and any urgency/confidence notes.  
-**Feedback loop**: Capture questions or outcomes from Hunt or DE so future packages improve and confirmed activity can update adversary profiles.
+**Include**: Package ID, title, hypothesis summary, primary audience, path to `sigma/`, urgency/confidence notes.  
+**Feedback loop**: Capture Hunt/DE outcomes so future packages and Sigma quality improve.
 
 ## Roles
 
 | Role | Responsibility in this workflow |
 |------|---------------------------------|
-| **CTI analyst** | Owns steps 1–6; final authority on package quality, relevance, and primary audience |
-| **Agent / automation** | Assists extraction, ATT&CK mapping, hypothesis drafting, query starters, and formatting (after process is defined) |
-| **Threat hunter** | Receives hunt-primary (or shared) packages; develops environment-specific queries; returns findings |
-| **Detection engineer** | Receives DE-primary (or shared) packages; uses structured content and query starters to develop or tune detections |
+| **CTI analyst** | Owns steps 1–7; final authority on package quality, relevance, primary audience, and Sigma candidate fitness |
+| **Agent / automation** | Assists extraction, ATT&CK mapping, hypothesis, short starters, Sigma candidates, assembly, QA |
+| **Threat hunter** | Receives package + Sigma; runs/adapts rules for hunts; returns findings |
+| **Detection engineer** | Receives package + Sigma; processes rules toward production detections under DE governance |
 
-## Success criteria for a completed package
+## Success criteria for a completed release
 
-A hunter or detection engineer can open the package and immediately:
-1. Understand the hypothesized behavior (or detection opportunity)
-2. Know which ATT&CK techniques and data sources apply
-3. See how the actor was observed using each TTP (with source context)
-4. Determine whether the package is relevant to their environment (`affected_products` / asset classes) and who owns next action (`primary_audience`)
-5. Begin writing or adapting queries / detection logic without re-reading the source narrative
+A hunter or detection engineer can:
+1. Understand the hypothesized behavior (or detection opportunity) from the package alone  
+2. Know which ATT&CK techniques and data sources apply  
+3. See how the actor was observed using each TTP (with source context)  
+4. Determine relevance (`affected_products` / asset classes) and ownership (`primary_audience`)  
+5. Use short query starters for intent, and open `sigma/` to process formal rule candidates—without re-reading the source narrative  
 
 ## Out of scope
 
-- Writing production detection rules or deploying them
-- Executing the hunt itself
-- Full SOC/NOC coordination or production D3FEND response procedures (package may carry optional high-level COA hints only)
-- Embedding full organization-specific data-source inventories inside packages (use [org-profile.md](org-profile.md) for relevance; packages use category-level sources)
+- Writing **production** (org-approved, deployed) detection rules or deploying them  
+- Executing the hunt itself  
+- Full SOC/NOC coordination or production D3FEND response procedures  
+- Embedding full organization-specific data-source inventories inside packages  
+- Inlining full Sigma YAML into the hunt package Markdown  
 
 ## Next
 

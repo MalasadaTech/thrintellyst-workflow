@@ -96,21 +96,22 @@ Transition: “We need a defined product for the handoff—not another channel.�
 - Hypothesis (testable)  
 - ATT&CK techniques  
 - Behavioral observables (how TTPs were used)  
-- Data sources + query starters  
+- Data sources + **short** query starters  
+- Index to companion **`sigma/`** candidates  
 - Context, citations, primary audience  
 
 **Is not**
-- Finished production detection rules  
-- Raw IOC dump  
-- Full IR / SOC runbook  
+- Finished **production** detections  
+- Full YAML dumped into the package  
+- Raw IOC dump / full IR runbook  
 
-**Outcome:** Hunt and/or DE start work without re-reading the source narrative
+**Outcome:** Hunt and/or DE start work without re-reading the source narrative—then process Sigma
 
 ### Presenter notes
 
 Anchor to Analyst1’s “hunting package” idea if useful—intelligence-informed starting points, not finished rules.  
 This project extends audience to DE as well as Hunt.  
-Query starters are *skeletons*—teams still localize to Splunk/KQL/EDR.
+Short starters are *skeletons* in the package; full Sigma lives in `sigma/` for Hunt/DE to process and localize.
 
 ---
 
@@ -121,18 +122,20 @@ Query starters are *skeletons*—teams still localize to Splunk/KQL/EDR.
 **Title:** CTI → package pipeline
 
 ```
-Ingest → Relevance → Extract → Draft → QA → Handoff
+Ingest → Relevance → Extract → Draft (starters + Sigma) → QA → Handoff
 ```
 
 - Relevance uses a local **org profile** (products / asset classes)  
 - **Hard human gates:** relevance · draft review · final QA  
+- Short starters in package · full Sigma in `sigma/` sidecar  
 - Agents assist steps; humans own outcomes  
 
 ### Presenter notes
 
 Draw or point to the three hard gates—these are non-negotiable.  
 Org profile stays *out* of every package body; it drives “is this relevant to us?”  
-If produce_package = false, stop—don’t generate noise packages.
+If produce_package = false, stop—don’t generate noise packages.  
+Sigma candidates go to Hunt and DE for processing—not as production deploys.
 
 ---
 
@@ -140,7 +143,7 @@ If produce_package = false, stop—don’t generate noise packages.
 
 ### On slide
 
-**Title:** Seven agents, three hard gates
+**Title:** Eight agents, three hard gates
 
 | # | Agent | Gate |
 |---|--------|------|
@@ -148,17 +151,18 @@ If produce_package = false, stop—don’t generate noise packages.
 | 02 | TTP Extractor | Soft |
 | 03 | Observables & Context | Soft |
 | 04 | Hypothesis Drafter | Soft |
-| 05 | Query Starter Generator | Soft |
-| 06 | Package Assembler | **Hard** |
-| 07 | QA Checker | **Hard** |
+| 05 | Query Starter (short) | Soft |
+| 06 | Sigma Generator → `sigma/` | Soft |
+| 07 | Package Assembler | **Hard** |
+| 08 | QA Checker | **Hard** |
 
-**Rule:** No autonomous hunting · No auto-deployed detections
+**Rule:** No autonomous hunting · Sigma = candidates, not production
 
 ### Presenter notes
 
 Soft = optional spot-check; hard = must stop for a human.  
-04 and 05 can run in parallel.  
-Model-agnostic: same prompts work in chat or later automation.  
+04 and 05 can run in parallel; 06 formalizes Sigma after short starters.  
+Package stays lean—full YAML lives in `sigma/`.  
 Reassure skeptics: AI accelerates structure; analysts remain accountable.
 
 ---
@@ -172,8 +176,8 @@ Reassure skeptics: AI accelerates structure; analysts remain accountable.
 1. **Process before AI** — schema & workflow first  
 2. **Shared language** — ATT&CK, telemetry categories, citations  
 3. **One extraction, two consumers** — Hunt, DE, or both  
-4. **Real quality bar** — required fields + QA (incl. ≥1 query starter per technique)  
-5. **Low lock-in** — portable prompts; no SIEM/TIP replacement required  
+4. **Real quality bar** — short starters + Sigma sidecar + QA  
+5. **Low lock-in** — portable prompts & Sigma; no SIEM/TIP replacement required  
 
 ### Presenter notes
 
@@ -201,7 +205,7 @@ Expand #1 with Tsamis-inspired framing if appropriate: models shine when anchore
 
 ### Presenter notes
 
-This is not a demo toy—it’s a full agent trail: 00-source through 07-qa + final HP-2026-001.md.  
+This is not a demo toy—it’s a full agent trail through the package (HP-2026-001 may predate the Sigma sidecar; new runs include `sigma/`).  
 Story arc: ClickFix → Deno abuse → persistence → C2 → reflective load—packaged as observables and starters.  
 Mention warnings on purpose (no org-profile filled; capability vs observed; starters need localization)—builds trust.
 
@@ -331,7 +335,7 @@ Offer demo of HP-2026-001 folder live if time allows.
 | `docs/pitch.md` | Full written pitch |
 | `docs/schema.md` | Package field definitions |
 | `docs/workflow.md` | Step-by-step process |
-| `agents/` | Runnable prompts 01–07 |
+| `agents/` | Runnable prompts 01–08 (incl. Sigma) |
 | `examples/HP-2026-001/` | Full worked run |
 | `docs/sources.md` | Citations (Tsamis, Analyst1, HEARTH) |
 

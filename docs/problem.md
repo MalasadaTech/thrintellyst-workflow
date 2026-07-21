@@ -56,19 +56,21 @@ Success for this repository means closing that gap with:
 - Maintaining a separate [organization profile](org-profile.md) for product/asset relevance (not embedded wholesale into every package)  
 - Designing prompts and multi-agent patterns for package authoring assistance  
 - Aligning vocabulary with ATT&CK (and, where useful, Sigma/D3FEND/PEAK) for machine- and human-readable packages  
+- Generating a **Sigma sidecar** (candidates for Hunt and DE to process) indexed from the package—without inlining full YAML into the package body  
 - Proper citation of all inspirational and definitional sources (see [sources.md](sources.md))  
 
 ## Out of scope (initially)
 
 - Building a commercial TIP or SIEM product  
-- Fully autonomous hunting, detection deployment, or response without human oversight  
+- Fully autonomous hunting, **production** detection deployment, or response without human oversight  
 - Replacing HEARTH as a community hunt library (this project may *emit* packages compatible with hunt-library patterns, not supplant them)  
 - Embedding full organization-specific telemetry inventories **inside** packages (packages use category-level data sources and placeholders; local mapping is the recipient’s contribution)  
+- Embedding multi-page Sigma rule bodies inside the hunt package Markdown (rules live in a `sigma/` sidecar)  
 - Full SOC/NOC coordination playbooks or production D3FEND response procedures (optional high-level COA *hints* in a package are allowed; ownership of response remains downstream)  
 
 ## Desired end state
 
-A CTI analyst (or an agent under analyst supervision) can take a new intelligence item, judge relevance against the org profile, and produce a **complete, citable hunt package** that a **threat hunter and/or detection engineer** can open and act on—hypothesis, ATT&CK mappings, behavioral observables, data sources, query starters, adversary context, and confidence/limitations—without rebuilding the intel analysis from a narrative PDF.
+A CTI analyst (or an agent under analyst supervision) can take a new intelligence item, judge relevance against the org profile, and produce a **complete release**: a citable hunt package (hypothesis, ATT&CK, behavioral observables, data sources, short query starters, context) **plus** a companion `sigma/` bundle of candidate rules that hunters and detection engineers can process—without rebuilding the intel analysis from a narrative PDF.
 
 ## Source index
 

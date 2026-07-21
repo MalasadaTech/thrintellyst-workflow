@@ -10,7 +10,18 @@ It synthesizes:
 - Tsamis’s structured intel-product and handoff practice<sup>[[1]](sources.md#1-nick-tsamis--cyber-workforce-briefing-not-publicly-released)</sup>
 - HEARTH/PEAK-compatible hunt-hypothesis structure<sup>[[3]](sources.md#3-hearth-thor-collective--hunt-library-and-peak-alignment)</sup>
 
-A hunt package is **not** a finished detection rule, raw IOC list, or narrative report. It is an intelligence-informed, structured handoff that a hunter or detection engineer can open and act on without re-deriving adversary context or behavioral observables.
+A hunt package is **not** a finished production detection rule, raw IOC list, or narrative report. It is an intelligence-informed, structured handoff that a hunter or detection engineer can open and act on without re-deriving adversary context or behavioral observables.
+
+### Deliverable set (package + Sigma sidecar)
+
+Each complete release is a **set**, not a single mega-document:
+
+| Artifact | Contents | Purpose |
+|----------|----------|---------|
+| **Hunt package** (`HP-YYYY-NNN.md`) | Hypothesis, ATT&CK, observables, data sources, **short** query starters, **index** of Sigma rules | Human-scannable handoff |
+| **Sigma bundle** (`sigma/`) | Portable detection-as-code (YAML files) | Shared intermediate for Hunt *and* DE to process, convert, test, and tune |
+
+**Do not** embed full Sigma YAML bodies in the package Markdown (length and reviewability). The package **indexes** rules; files live under `sigma/`.
 
 ### Project extensions (explicit)
 
@@ -21,6 +32,7 @@ Analyst1 scopes the hunting package to the CTI↔**hunt** connection. This proje
 | **Primary audience: Hunt, DE, or Both** | Same structured extraction serves detection engineering when the intel is better suited to detection work (or to both teams). |
 | **`affected_products`** | Refines Tsamis asset class for CVE/product-scoped intel so recipients can filter relevance quickly. |
 | **Dual-style hypothesis language** | Strong “should/will” for hunt-primary; lighter “could” allowed for DE-primary. |
+| **Sigma sidecar + `sigma_artifacts` index** | Hunt and DE both need processable detection-as-code; keep the package lean (Tsamis-style Sigma execution form without bloating the narrative product). |
 
 ## Core Schema
 
@@ -34,60 +46,97 @@ Fields are marked **Required**, **Recommended**, or **Optional**. All packages s
 | **title** | Yes | Concise descriptive name | HEARTH, common practice |
 | **primary_audience** | Yes | `hunt` \| `de` \| `both` — who should act on this package first | Project extension |
 | **actor_or_campaign** | Yes | Named threat actor, intrusion set, or campaign (or “Unknown / TTP-only”) | Tsamis, Analyst1 |
-| **hypothesis** | Yes | One testable statement of expected observable behavior. Hunt-primary / both: prefer strong “should/will” language (e.g., “If Salt Typhoon is present, we should observe SSH on non-standard ports…”). DE-primary: a lighter “could” formulation is acceptable (e.g., “Adversaries could exploit this input-validation flaw to achieve…”) | Tsamis, HEARTH |
+| **hypothesis** | Yes | One testable statement of expected observable behavior. Hunt-primary / both: prefer strong “should/will” language. DE-primary: a lighter “could” formulation is acceptable. | Tsamis, HEARTH |
 | **attck_techniques** | Yes | List of MITRE ATT&CK technique IDs (e.g., `T1571`, `T1078.003`) with optional tactic names | All three sources |
-| **behavioral_observables** | Yes | Concrete description of **how** the actor or campaign was observed using each TTP, including relevant context from the source report (not just technique names or generic patterns). Capture the specific implementation details that make the behavior recognizable in telemetry. | Analyst1, Tsamis |
-| **data_sources** | Yes | Telemetry or log sources the recipient should query (e.g., network flow, auth logs, device syslog). Category-level names and local-inventory placeholders are acceptable; do not embed a full org inventory in the package. | Tsamis, HEARTH |
-| **suggested_query_logic** | Yes | Starting-point query patterns or Sigma-style logic (not production-ready rules). Prefer portable expressions. **At least one suggested query logic starter per ATT&CK technique** listed in the package is required; more are welcome when useful. | Analyst1, Tsamis (Sigma example) |
-| **source_citations** | Yes | Links or references to the originating intelligence (advisory, report, collection) | Project principle |
+| **behavioral_observables** | Yes | Concrete description of **how** the actor or campaign was observed using each TTP, including relevant context from the source report. | Analyst1, Tsamis |
+| **data_sources** | Yes | Telemetry or log sources the recipient should query. Category-level names and local-inventory placeholders are acceptable. | Tsamis, HEARTH |
+| **suggested_query_logic** | Yes | **Short** starting-point query patterns or pseudocode (not full Sigma files, not production SIEM rules). Prefer portable expressions. **At least one short starter per ATT&CK technique**. Keep each starter scannable (a few lines of intent/logic, not multi-page YAML). | Analyst1, Tsamis |
+| **sigma_artifacts** | Yes | Index of companion Sigma rules (not full YAML). Each entry: `technique_id`, `path` (relative to package), `title`, `level` (optional), `status` (e.g. `candidate`). Bundle lives under `sigma/` (see below). Prefer **≥1 Sigma rule file per ATT&CK technique** unless an entry documents `status: n/a` with a short reason. | Project extension (Tsamis Sigma execution pattern) |
+| **source_citations** | Yes | Links or references to the originating intelligence | Project principle |
 | **created / updated** | Yes | ISO timestamps and author/team | Common practice |
-| **adversary_context** | Recommended | Typical behavior, motivations, historical patterns, or notes that help the recipient interpret findings | Analyst1 |
-| **asset_classes** | Recommended | Target asset types or environment segments (e.g., network edge devices, VPN appliances). Prefer terms aligned with [org-profile.md](org-profile.md) when they fit. | Tsamis |
-| **affected_products** | Recommended | Specific products, technologies, or appliances (vendor + product + version range or CPE where known). Especially valuable for CVE/POC-driven packages. **Treat as effectively required** when the source intelligence is product- or CVE-scoped. | Project extension |
-| **confidence** | Recommended | Author confidence in relevance and completeness (High / Medium / Low) plus any limitations or gaps | Tsamis handoff practice |
+| **adversary_context** | Recommended | Typical behavior, motivations, historical patterns | Analyst1 |
+| **asset_classes** | Recommended | Target asset types or environment segments | Tsamis |
+| **affected_products** | Recommended | Specific products/technologies; **effectively required** when intel is product- or CVE-scoped | Project extension |
+| **confidence** | Recommended | High / Medium / Low plus limitations | Tsamis handoff practice |
 | **related_packages_or_hunts** | Optional | Links to related packages or HEARTH-style hunt IDs | HEARTH compatibility |
 | **false_positive_notes** | Optional | Known benign activity that may match the observables | HEARTH |
-| **recommended_coas** | Optional | **High-level** courses of action or D3FEND-aligned *hints* only (e.g., “consider network traffic filtering for non-standard SSH”). Not full response playbooks, ownership matrices, or SOC/NOC runbooks—those remain downstream. | Tsamis (bounded) |
+| **recommended_coas** | Optional | **High-level** COA / D3FEND *hints* only—not full runbooks | Tsamis (bounded) |
+
+### Sigma sidecar layout
+
+```text
+HP-YYYY-NNN.md              # lean hunt package (indexes sigma/)
+sigma/
+  README.md                 # index: technique → file, status, notes
+  T1059.001_short_slug.yml  # one rule file per technique (or per distinct detection idea)
+  ...
+```
+
+**Length / review rules:**
+
+- Package Markdown: **index only** for Sigma (paths, titles, technique IDs, status)—never full rule bodies.  
+- Prefer **one YAML file per technique** (or per distinct detection idea if one technique needs multiple rules).  
+- Status language: `candidate` / `draft` / `needs-localization`—never claim production SIEM deployment.  
+- Hunt and DE both **process** the bundle next (convert, test, tune); CTI does not ship finished org detections.
+
+### Example package section (index only)
+
+```markdown
+## Detection artifacts (Sigma)
+
+| technique_id | title | path | status |
+|--------------|-------|------|--------|
+| T1547.001 | Deno Run Key Persistence | sigma/T1547.001_deno_run_key.yml | candidate |
+
+See `sigma/README.md` for the full index. Rule bodies are not inlined.
+```
 
 ### Minimal viable package
 
-A package is considered complete when it contains every **Required** field (including ≥1 query starter per technique) and is self-contained enough that a hunter or detection engineer does not need to re-read the original narrative report to begin work. When the source intelligence is CVE- or product-specific, `affected_products` should also be populated.
+A release is complete when:
+
+1. Every **Required** package field is present (including short starters per technique and `sigma_artifacts` index).  
+2. The `sigma/` bundle exists with the referenced files (unless every missing rule has a documented `n/a` reason).  
+3. The package is self-contained for *understanding* the threat—recipients still open `sigma/` to process rules.  
+4. When intel is CVE- or product-specific, `affected_products` is populated.
 
 ## Quality Criteria
 
-A high-quality hunt package:
+A high-quality release:
 
-1. **Survives the handoff** — A hunter or detection engineer can formulate environment-specific queries or detection logic without additional meetings or re-analysis of the source PDF.
-2. **Is behavior-focused** — Emphasizes observable TTP patterns (with source context) over pure IOCs.
-3. **Uses shared language** — ATT&CK IDs are canonical; data-source names are unambiguous within the organization.
-4. **Is testable** — The hypothesis can be confirmed or refuted (or detection opportunities evaluated) with the listed data sources.
-5. **Carries lineage** — Every claim is traceable to cited intelligence.
-6. **Leaves room for local expertise** — Suggested queries are starting points, not finished detections; asset, product, and data-source fields accept local inventory placeholders.
-7. **Is concise** — Prefer structured fields over long narrative.
-8. **Scopes relevance** — Declares `primary_audience` and uses `affected_products` (when applicable) so recipients can immediately determine whether and how the package applies.
-9. **Covers techniques** — Provides at least one suggested query logic starter per listed ATT&CK technique (**required**).
+1. **Survives the handoff** — Hunt/DE can act without re-analyzing the source PDF.  
+2. **Is behavior-focused** — Observables over pure IOCs.  
+3. **Uses shared language** — Canonical ATT&CK; clear data-source categories.  
+4. **Is testable** — Hypothesis can be confirmed/refuted with listed data sources and Sigma candidates.  
+5. **Carries lineage** — Claims trace to cited intelligence.  
+6. **Leaves room for local expertise** — Starters and Sigma are candidates, not production rules.  
+7. **Is concise** — Package stays scannable; bulk detection-as-code lives in `sigma/`.  
+8. **Scopes relevance** — `primary_audience` and `affected_products` when applicable.  
+9. **Covers techniques** — ≥1 short query starter **and** ≥1 Sigma file (or documented N/A) per technique.  
+10. **Does not pretend production** — No “deployed rule” language for pipeline outputs.
 
-## Out of scope for the package itself
+## Out of scope for the package / pipeline outputs
 
-- Production detection rules or SIEM content (downstream products of a successful hunt or DE effort)
-- Full organization-specific data-source inventories (packages reference **categories**; local mapping is the recipient’s contribution; org-wide inventory lives in [org-profile.md](org-profile.md) for relevance, not inside every package)
-- Fully autonomous execution or response actions
-- Full SOC/NOC coordination or production D3FEND procedures (optional high-level COA hints only)
-- Replacement of community hunt libraries (packages may be exported into HEARTH-compatible form)
+- Production SIEM content that has been tuned, approved, and deployed in a specific org  
+- Full organization-specific data-source inventories inside the package  
+- Fully autonomous execution or response actions  
+- Full SOC/NOC coordination or production D3FEND procedures  
+- Replacement of community hunt libraries (packages may seed HEARTH-compatible work)  
+- Inlining multi-page Sigma YAML into the hunt package Markdown  
 
 ## Relationship to other artifacts
 
 | Artifact | Owner | Relationship to hunt package |
 |----------|-------|------------------------------|
 | Raw intel report / advisory | External or CTI | Input; package is the structured extraction |
-| [Organization profile](org-profile.md) | Local CTI / security engineering | Used for relevance judgment; not copied wholesale into the package |
-| IOC feed item | CTI / TIP | May inform the package but is insufficient alone |
+| [Organization profile](org-profile.md) | Local CTI / security engineering | Relevance judgment only |
+| IOC feed item | CTI / TIP | May inform the package; insufficient alone |
+| **Sigma sidecar (`sigma/`)** | CTI authors; Hunt & DE process | **Companion deliverable** of this pipeline—candidates, not production |
 | HEARTH-style hunt hypothesis | Hunter / community | Compatible output shape; package can seed one |
-| Sigma / detection rule | Detection engineering | Downstream product; package can seed DE work directly |
-| Incident / ticket | SOC | Later handoff that can reference the package |
+| Production SIEM/EDR rule | Detection engineering | Downstream after DE processes Sigma candidates |
+| Incident / ticket | SOC | Later handoff that can reference package + Sigma paths |
 
 ## Next steps
 
 - CTI → hunt package workflow → **[workflow.md](workflow.md)**
 - Prompts and agent specifications → **[prompts-and-agents.md](prompts-and-agents.md)**
-- Example package with sample agent I/O (planned)

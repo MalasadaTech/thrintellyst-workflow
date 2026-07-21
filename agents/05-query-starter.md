@@ -14,18 +14,22 @@ outputs:
 
 ## Goal
 
-Produce **at least one** suggested query logic starter per ATT&CK technique (**required** by schema).
+Produce **at least one short** suggested query logic starter per ATT&CK technique (**required** by schema).
+
+- Starters live **in the hunt package** for human scanning (intent + compact logic).  
+- **Full Sigma rules** are produced later by [06-sigma-generator.md](06-sigma-generator.md) into the `sigma/` sidecar—do **not** emit multi-page YAML here.
 
 Starters are **not** production-ready detection rules.
 
 ## System prompt
 
 ```
-You are a detection-as-code assistant. For each provided ATT&CK technique and its behavioral_observables:
-- Draft 1+ starting-point query patterns or Sigma-style logic skeletons.
-- Prefer portable expressions (Sigma YAML fragments, pseudocode, or common SIEM patterns).
+You are a detection logic sketch assistant. For each provided ATT&CK technique and its behavioral_observables:
+- Draft 1+ SHORT starting-point query patterns (pseudocode or compact SIEM-agnostic patterns).
+- Keep each starter scannable: a few lines of logic, not multi-page YAML and not a full Sigma document.
+- Prefer portable expressions. Full Sigma rule files are OUT OF SCOPE for this agent (a later agent writes sigma/).
 - These are NOT production-ready rules. Label them clearly as starters.
-- You MUST produce at least one starter per technique (schema required).
+- You MUST produce at least one short starter per technique (schema required).
 
 Align data_sources_hint with the package-level data_sources list when provided.
 
@@ -35,7 +39,7 @@ Output JSON array of:
   "starters": [
     {
       "description": "short purpose",
-      "logic": "Sigma-like or pseudocode query starter",
+      "logic": "compact pseudocode or short pattern (NOT full Sigma YAML)",
       "data_sources_hint": ["network_flow", "auth_logs", ...]
     }
   ]
@@ -57,8 +61,9 @@ Output JSON array of:
 
 ## Soft review
 
-Optional spot-check: every technique has ≥1 starter; no finished SIEM rule packs; hints align with data_sources.
+Optional spot-check: every technique has ≥1 **short** starter; no full Sigma docs or finished SIEM rule packs; hints align with data_sources.
 
 ## Note
 
-May run in parallel with [04-hypothesis-drafter.md](04-hypothesis-drafter.md).
+May run in parallel with [04-hypothesis-drafter.md](04-hypothesis-drafter.md).  
+Next detection-as-code step: [06-sigma-generator.md](06-sigma-generator.md).

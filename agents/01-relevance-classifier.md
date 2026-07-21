@@ -70,4 +70,4 @@ Record:
 - Final `primary_audience` (`hunt` | `de` | `both` | `none`)
 - Any override notes
 
-If `produce_package` is false, **stop the pipeline** (archive / route elsewhere). Do not run agents 02–07.
+If `produce_package` is false, **stop the pipeline** (archive / route elsewhere). Do not run agents 02–08.

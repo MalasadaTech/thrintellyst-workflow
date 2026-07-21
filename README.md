@@ -38,7 +38,7 @@ Full citations: [docs/sources.md](docs/sources.md).
 | [docs/workflow.md](docs/workflow.md) | CTI → hunt package workflow |
 | [docs/prompts-and-agents.md](docs/prompts-and-agents.md) | Prompt and agent specifications (design authority) |
 | [docs/org-profile.md](docs/org-profile.md) | Organization technology inventory (local relevance) |
-| [agents/](agents/README.md) | Runnable agent prompts (01–07) |
+| [agents/](agents/README.md) | Runnable agent prompts (01–08), including Sigma generation |
 | [examples/](examples/README.md) | Worked pipeline runs and final packages |
 
 ## Repository status

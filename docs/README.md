@@ -19,7 +19,7 @@ Related (outside `docs/`):
 
 | Path | Description |
 |------|-------------|
-| [../agents/](../agents/README.md) | Runnable agent prompt files (01–07) |
+| [../agents/](../agents/README.md) | Runnable agent prompt files (01–08), including Sigma generation |
 | [../examples/](../examples/README.md) | Worked runs and final packages |
 
 ## Documentation principles
